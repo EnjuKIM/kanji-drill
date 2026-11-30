@@ -269,6 +269,7 @@ body.finger .ink{touch-action:none}
 
 <script>
 "use strict";
+const BUILD="2026-11-30.4";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -911,7 +912,7 @@ function renderRec(){
   const hs=H.slice(-8).reverse().map(h=>`<div class="hrow" style="--tc:var(--g${h.g})"><span class="d">${esc(h.d.slice(5).replace("-","/"))}</span><span class="gn">${esc(GNAME(h.g))}</span><span>${MNAME[h.m]||""} ·${fmt(h.sec)}</span><span class="sc">${h.ok}/${h.n}</span></div>`).join("");
   el.innerHTML=`<div class="panel"><h2>학년별로 맞혀 본 한자 <small>어느 유형이든 한 번이라도 ○</small></h2>${rows}</div>
     <div class="panel"><h2>지난 시트 <small>${H.length}장</small></h2>${hs?`<div class="hist">${hs}</div>`:`<p class="note">아직 기록한 시트가 없어요. 「答え合わせ」 후 「기록하기」를 누르면 여기에 쌓여요.</p>`}
-      <p class="note">${dbState}</p><p class="note">획순 데이터: KanjiVG © Ulrich Apel (CC BY-SA 3.0)</p></div>`;
+      <p class="note">${dbState}</p><p class="note">획순 데이터: KanjiVG © Ulrich Apel (CC BY-SA 3.0) · 앱 버전 ${BUILD}</p></div>`;
 }
 
 /* ---------- 손글씨 ---------- */
@@ -1058,5 +1059,16 @@ fetch("sent.json").then(r=>r.ok?r.json():null).then(o=>{if(!o||typeof o!=="objec
   for(const w in o)if(!SENT[w]&&typeof o[w]==="string"){SENT[w]=o[w];n++}
   if(n){LSset("kd_sent",SENT);if(KAN&&SH&&!SH.t0&&!SH.rev)render()}}).catch(()=>{});
 // 아이패드 앱(GitHub Pages)에서만 오프라인용 서비스 워커
-if("serviceWorker" in navigator&&/\.github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&/\.github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{});
+// 홈 화면 앱은 다시 열어도 메모리의 예전 화면을 이어 쓰므로, 열릴 때마다 새 판이 있는지 확인해서 새로 고침
+let lastCheck=0;
+async function checkUpdate(){
+  if(!/\.github\.io$/.test(location.hostname)||Date.now()-lastCheck<20000)return;lastCheck=Date.now();
+  try{const t=await (await fetch("index.html?check="+Date.now(),{cache:"no-store"})).text();
+    const m=/const BUILD="([^"]+)"/.exec(t);
+    if(m&&m[1]!==BUILD){if(SH)LSset("kd_sheet",SH);location.reload()}}catch(e){}
+}
+setTimeout(checkUpdate,2500);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
+window.addEventListener("pageshow",e=>{if(e.persisted)checkUpdate()});
 </script>

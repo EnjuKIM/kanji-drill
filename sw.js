@@ -1,6 +1,6 @@
 // 漢字ドリル — 오프라인에서도 열리도록 하는 서비스 워커
 // 기록은 여기서 다루지 않습니다 (기록은 아이패드 브라우저 저장소에 따로 저장됨).
-const SHELL = 'kanji-shell-v1';
+const SHELL = 'kanji-shell-v2';
 const FONTS = 'kanji-fonts-v1';
 const FILES = ['./', './index.html', './kanji.json', './sent.json', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
@@ -20,6 +20,12 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // 새 판 확인(?check=)은 저장본을 쓰지 않고 항상 서버에 물어봄
+  if (url.origin === self.location.origin && url.searchParams.has('check')) {
+    e.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
 
   // 앱 화면: 인터넷이 되면 항상 최신판, 안 되면 저장해 둔 판
   if (req.mode === 'navigate') {
