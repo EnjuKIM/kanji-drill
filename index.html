@@ -234,7 +234,7 @@ body.finger .col :is(.bx,.br,.ob,.run){touch-action:none}
 
 <div class="wrap">
   <header class="top">
-    <div class="brand"><div class="seal" aria-hidden="true">漢</div><div><h1>漢字ドリル</h1><small>상용한자 2,136자 · 일곱 가지 문제</small></div></div>
+    <div class="brand"><div class="seal" aria-hidden="true">漢</div><div><h1>漢字ドリル</h1><small>상용한자 2,136자 · 일곱 가지 문제 · <span id="ver"></span></small></div></div>
     <nav class="tabs" id="tabs" aria-label="학년"></nav>
   </header>
   <div class="ctl" id="ctl">
@@ -272,8 +272,9 @@ body.finger .col :is(.bx,.br,.ob,.run){touch-action:none}
 
 <script>
 "use strict";
-const BUILD="2026-11-30.5";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-11-30.6";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
+$("#ver").textContent="버전 "+BUILD.slice(5).replace("-",".");   // 예: 버전 11.30.6 — 맨 위에 늘 보임
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
