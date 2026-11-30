@@ -65,6 +65,7 @@ h1{margin:0;font-family:var(--f-head);font-weight:700;font-size:22px;line-height
 .modes small{font-size:11px;color:var(--sub)}
 .modes button[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:var(--on-g)}
 .modes button[aria-pressed="true"] small{color:inherit;opacity:.8}
+@media (min-width:1080px){.ctl{flex-direction:row;align-items:center;gap:10px}.modes{flex:1 1 auto;min-width:0}.ctl2{flex:none;flex-wrap:nowrap}.modes button{min-height:46px}}
 @media (max-width:640px){.modes{grid-template-columns:repeat(12,minmax(0,1fr))}.modes button{grid-column:span 3}.modes button:nth-child(n+5){grid-column:span 4}}
 .seg{display:inline-flex;border:1.5px solid var(--g);border-radius:999px;overflow:hidden;background:var(--paper)}
 .seg button{border:0;background:transparent;padding:5px 14px;min-height:38px;font-size:14px}
@@ -164,7 +165,9 @@ body.finger .ink{touch-action:none}
 @media (min-width:900px){.mbar{display:none}}
 
 /* 도구 줄 */
-.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;bottom:0;z-index:6;background:var(--desk);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));margin:-8px 0}
+.tools:empty{display:none}
+.rbr{flex-basis:100%;height:0}
 .tb{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;min-height:44px;padding:0 13px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .tb[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 .tb.warn{border-color:var(--red);color:var(--red)}
@@ -802,8 +805,42 @@ function render(){
       <div class="fbox score"><span class="jl">正答数</span><span class="sbox">${ok==null?"":ok}</span><span>/${SH.n}問</span></div>
       <span class="mbar" aria-hidden="true"><i style="width:${SH.done?Math.round(100*ok/SH.n):0}%"></i></span>
     </div>`;
+  fitSheet(sh);
   for(const cv of sh.querySelectorAll("canvas.ink"))setupCanvas(cv,+cv.dataset.i);
   renderMeter();renderTools();renderTip();renderMemo();renderRec();tick();
+}
+// 화면 너비에 맞춰 칸 너비를 정하고(한 칸만 떨어지지 않게 고르게 나눔), 칸 높이는 가장 긴 문제에 맞춤
+function fitSheet(sh){
+  const rows=sh.querySelector(".rows");if(!rows)return;
+  for(const v of ["--cw","--ch","--bx","--qf"])sh.style.removeProperty(v);
+  const cs=getComputedStyle(sh),px=v=>parseFloat(cs.getPropertyValue(v))||0;
+  const cw0=px("--cw"),bx0=px("--bx"),qf0=px("--qf");
+  const cols=[...rows.querySelectorAll(".col")],n=cols.length;if(!n)return;
+  const W=rows.clientWidth,MIN=Math.min(cw0,54),fit=k=>(W-24)/(k+1);
+  let nr=1,k=n;while(k>1&&fit(k)<MIN){nr++;k=Math.ceil(n/nr)}
+  for(let i=k-1;i<n-1;i+=k){const b=document.createElement("div");b.className="rbr";cols[i].after(b)}
+  // 크기 s배로 놓았을 때 가장 긴 문제에 필요한 칸 높이
+  const setS=s=>{const cw=Math.floor(cw0*s);sh.style.setProperty("--cw",cw+"px");
+    sh.style.setProperty("--bx",Math.round(Math.min(bx0*s,cw-26))+"px");sh.style.setProperty("--qf",Math.round(Math.min(qf0*s,cw*.4))+"px")};
+  const measure=()=>{sh.style.setProperty("--ch","1600px");let need=0;
+    for(const c of cols){let h=0;
+      for(const el of c.children){
+        if(el.tagName==="CANVAS"||el.classList.contains("mk"))continue;
+        const st=getComputedStyle(el),mb=parseFloat(st.marginBottom)||0,eh=el.getBoundingClientRect().height;
+        if(el.classList.contains("gloss")){h+=eh+mb+8;continue}
+        const m=(parseFloat(st.marginTop)||0)+mb;
+        if(el.classList.contains("br")){const ga=el.querySelector(".ga");const fs=ga?parseFloat(getComputedStyle(ga).fontSize)||18:18;
+          const L=ga?[...ga.textContent].length:3;h+=Math.max(parseFloat(st.minHeight)||0,64,L*Math.max(fs*1.1,30)+24)+m}
+        else h+=eh+m}
+      need=Math.max(need,h)}
+    return Math.max(300,Math.ceil(need+6))};
+  // 화면에 남는 높이(학습일 줄·도구 줄 포함)에 시트가 다 들어오는 가장 큰 크기를 고름
+  const foot=sh.querySelector(".foot"),top=rows.getBoundingClientRect().top+window.scrollY;
+  const room=(window.innerHeight-top-(foot?foot.offsetHeight+24:80)-72-(nr-1)*10)/nr;
+  const sMax=Math.min(1.25,fit(k)/cw0);
+  let s=sMax,ch;
+  for(;;){setS(s);ch=measure();if(ch<=room||room<300||s<=Math.min(sMax,.85))break;s=Math.max(Math.min(sMax,.85),s-.08)}
+  sh.style.setProperty("--ch",Math.min(680,ch)+"px");
 }
 function renderMeter(){
   const n=SH.n,ok=SH.done?okCount():0,pct=SH.done?ok/n:0;
