@@ -98,7 +98,7 @@ h1{margin:0;font-family:var(--f-head);font-weight:700;font-size:22px;line-height
 .bulb{width:24px;height:24px;border-radius:50%;background:var(--g);border:2px solid var(--line);margin:-6px 0 0 18px}
 .sheet{padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .rows{display:flex;flex-direction:row-reverse;flex-wrap:wrap;justify-content:flex-start;align-content:flex-start;row-gap:10px}
-.shead{width:calc(var(--cw) + 16px);height:var(--ch);display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 6px;border-radius:10px;background:color-mix(in srgb,var(--g) 14%,var(--paper));margin-left:6px;flex:none}
+.shead{width:92px;height:var(--ch);display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 6px;border-radius:10px;background:color-mix(in srgb,var(--g) 14%,var(--paper));margin-left:6px;flex:none}
 .stage{display:flex;flex-direction:column;align-items:center;background:var(--g);color:var(--on-g);border-radius:10px 10px 18px 18px;padding:5px 0 6px;width:100%;font-family:var(--f-head);font-weight:700;line-height:1.1}
 .stage small{font-size:10.5px;font-weight:500;letter-spacing:.06em}
 .stage b{font-size:26px}
@@ -121,7 +121,7 @@ h1{margin:0;font-family:var(--f-head);font-weight:700;font-size:22px;line-height
 .bx+.bx{margin-top:-1.5px}
 .bx .ga{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;writing-mode:horizontal-tb;font-family:var(--f-ja);font-weight:400;font-size:calc(var(--bx) * .78);line-height:1;color:var(--red);opacity:.6;letter-spacing:0}
 .kn{display:inline-block}
-.furi{position:absolute;top:0;bottom:0;left:100%;margin-left:2px;display:flex;justify-content:center;writing-mode:vertical-rl;font-family:var(--f-ja);font-weight:400;font-size:11px;letter-spacing:.05em;line-height:1;color:var(--ink);white-space:nowrap}
+.furi{position:absolute;top:0;bottom:0;left:100%;margin-left:2px;display:flex;justify-content:center;writing-mode:vertical-rl;font-family:var(--f-ja);font-weight:400;font-size:clamp(11px,calc(var(--bx) * .19),16px);letter-spacing:.05em;line-height:1;color:var(--ink);white-space:nowrap}
 .ga{visibility:hidden}
 .rev .ga{visibility:visible}
 .gloss{margin-top:auto;margin-bottom:8px;max-height:110px;overflow:hidden;writing-mode:vertical-rl;font-family:var(--f-ui);font-size:12px;line-height:1.15;color:var(--sub);flex:none;border-top:1px dotted var(--line);padding-top:6px}
@@ -138,9 +138,11 @@ h1{margin:0;font-family:var(--f-head);font-weight:700;font-size:22px;line-height
 .ms{font-family:var(--f-ja);font-weight:600;font-size:19px;line-height:2.2}
 .ms rt{font-size:10px;font-weight:400;color:var(--sub)}
 .ms .tg{color:var(--red);border-bottom:2px solid var(--red)}
-.ink{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;touch-action:pan-y}
-body.finger .ink{touch-action:none}
-.rev .ink{pointer-events:none}
+.ink{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none}
+body.finger .col :is(.bx,.br,.ob,.run){touch-action:none}
+.pager{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-head);font-weight:700;font-size:15px}
+.pager .tb{min-width:44px;justify-content:center;font-size:18px}
+.pager .tb:disabled{opacity:.35}
 .mk{position:absolute;left:50%;top:30px;width:calc(var(--cw) - 4px);height:calc(var(--cw) - 4px);transform:translateX(-50%);pointer-events:none;z-index:4;display:none}
 .rev .mk{display:block}
 .mk.o{border:3px solid var(--red);border-radius:50%;opacity:.8}
@@ -167,6 +169,7 @@ body.finger .ink{touch-action:none}
 /* 도구 줄 */
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;bottom:0;z-index:6;background:var(--desk);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));margin:-8px 0}
 .tools:empty{display:none}
+@media (max-width:1000px){.tools .tb .lb{display:none}.tools .tb{padding:0 11px}}
 .rbr{flex-basis:100%;height:0}
 .tb{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;min-height:44px;padding:0 13px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .tb[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
@@ -225,7 +228,7 @@ body.finger .ink{touch-action:none}
 .empty{padding:40px 16px;text-align:center;color:var(--sub);line-height:1.9}
 .empty .ja{font-family:var(--f-head);font-weight:700;font-size:20px;color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:10px;font-size:14px;z-index:20;max-width:calc(100% - 32px);text-align:center}
-@media (max-width:480px){h1{font-size:19px}.tab{padding:5px 1px 4px;font-size:13px}.modes .ja{font-size:13.5px}.tab .cnt{display:none}.go{min-height:46px;padding:0 16px;font-size:16px}.tb{padding:0 10px}.tb .lb{display:none}}
+@media (max-width:480px){h1{font-size:19px}.tab{padding:5px 1px 4px;font-size:13px}.modes .ja{font-size:13.5px}.shead{width:78px}.tab .cnt{display:none}.go{min-height:46px;padding:0 16px;font-size:16px}.tb{padding:0 10px}.tb .lb{display:none}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -269,7 +272,7 @@ body.finger .ink{touch-action:none}
 
 <script>
 "use strict";
-const BUILD="2026-11-30.4";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-11-30.5";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -807,22 +810,28 @@ function render(){
       <span class="mbar" aria-hidden="true"><i style="width:${SH.done?Math.round(100*ok/SH.n):0}%"></i></span>
     </div>`;
   fitSheet(sh);
-  for(const cv of sh.querySelectorAll("canvas.ink"))setupCanvas(cv,+cv.dataset.i);
+  for(const cv of sh.querySelectorAll("canvas.ink"))if(cv.offsetWidth)setupCanvas(cv,+cv.dataset.i);
   renderMeter();renderTools();renderTip();renderMemo();renderRec();tick();
 }
 // 화면 너비에 맞춰 칸 너비를 정하고(한 칸만 떨어지지 않게 고르게 나눔), 칸 높이는 가장 긴 문제에 맞춤
 function fitSheet(sh){
   const rows=sh.querySelector(".rows");if(!rows)return;
   for(const v of ["--cw","--ch","--bx","--qf"])sh.style.removeProperty(v);
-  const cs=getComputedStyle(sh),px=v=>parseFloat(cs.getPropertyValue(v))||0;
-  const cw0=px("--cw"),bx0=px("--bx"),qf0=px("--qf");
-  const cols=[...rows.querySelectorAll(".col")],n=cols.length;if(!n)return;
-  const W=rows.clientWidth,MIN=Math.min(cw0,54),fit=k=>(W-24)/(k+1);
-  let nr=1,k=n;while(k>1&&fit(k)<MIN){nr++;k=Math.ceil(n/nr)}
-  for(let i=k-1;i<n-1;i+=k){const b=document.createElement("div");b.className="rbr";cols[i].after(b)}
-  // 크기 s배로 놓았을 때 가장 긴 문제에 필요한 칸 높이
-  const setS=s=>{const cw=Math.floor(cw0*s);sh.style.setProperty("--cw",cw+"px");
-    sh.style.setProperty("--bx",Math.round(Math.min(bx0*s,cw-26))+"px");sh.style.setProperty("--qf",Math.round(Math.min(qf0*s,cw*.4))+"px")};
+  rows.querySelectorAll(".rbr").forEach(b=>b.remove());
+  const cols=[...rows.querySelectorAll(".col")],n=cols.length;if(!n){PG={pages:1,p:1,cur:0};return}
+  cols.forEach(c=>{c.style.display=""});
+  // 시트 한 장 = 화면 한 쪽. 쪽 안에 문제가 다 들어가게, 칸은 들어가는 한 가장 크게.
+  const phone=Math.min(innerWidth,innerHeight)<600;
+  const BXMIN=phone?40:58,BXMAX=phone?56:92,FUR=phone?20:24,GAP=10;
+  const shead=rows.querySelector(".shead");
+  const W=rows.clientWidth-(shead?shead.offsetWidth+10:0)-2;
+  const foot=sh.querySelector(".foot"),top=rows.getBoundingClientRect().top+window.scrollY;
+  const toolsH=Math.max(66,($("#tools").offsetHeight||58)+8);
+  const pageH=Math.max(240,innerHeight-top-(foot?foot.offsetHeight+30:90)-toolsH);
+  const sent=sh.classList.contains("sent");
+  let bxNow=0;
+  const setBx=bx=>{bxNow=bx=Math.round(bx);sh.style.setProperty("--bx",bx+"px");sh.style.setProperty("--cw",(bx+FUR)+"px");
+    sh.style.setProperty("--qf",Math.round(Math.max(16,Math.min(bx*(sent?.4:.46),30)))+"px")};
   const measure=()=>{sh.style.setProperty("--ch","1600px");let need=0;
     for(const c of cols){let h=0;
       for(const el of c.children){
@@ -830,19 +839,35 @@ function fitSheet(sh){
         const st=getComputedStyle(el),mb=parseFloat(st.marginBottom)||0,eh=el.getBoundingClientRect().height;
         if(el.classList.contains("gloss")){h+=eh+mb+8;continue}
         const m=(parseFloat(st.marginTop)||0)+mb;
+        // 괄호: 손글씨 히라가나가 들어갈 만큼
         if(el.classList.contains("br")){const ga=el.querySelector(".ga");const fs=ga?parseFloat(getComputedStyle(ga).fontSize)||18:18;
-          const L=ga?[...ga.textContent].length:3;h+=Math.max(parseFloat(st.minHeight)||0,64,L*Math.max(fs*1.1,30)+24)+m}
+          const L=ga?[...ga.textContent.replace(/\d+/g,"0")].length:3;h+=Math.max(parseFloat(st.minHeight)||0,64,L*Math.max(fs*1.1,bxNow*.5)+24)+m}
         else h+=eh+m}
       need=Math.max(need,h)}
-    return Math.max(300,Math.ceil(need+6))};
-  // 화면에 남는 높이(학습일 줄·도구 줄 포함)에 시트가 다 들어오는 가장 큰 크기를 고름
-  const foot=sh.querySelector(".foot"),top=rows.getBoundingClientRect().top+window.scrollY;
-  const room=(window.innerHeight-top-(foot?foot.offsetHeight+24:80)-72-(nr-1)*10)/nr;
-  const sMax=Math.min(1.25,fit(k)/cw0);
-  let s=sMax,ch;
-  for(;;){setS(s);ch=measure();if(ch<=room||room<300||s<=Math.min(sMax,.85))break;s=Math.max(Math.min(sMax,.85),s-.08)}
-  sh.style.setProperty("--ch",Math.min(680,ch)+"px");
+    return Math.ceil(need+6)};
+  const memo=new Map(),needAt=bx=>{bx=Math.round(bx);if(!memo.has(bx)){setBx(bx);memo.set(bx,measure())}return memo.get(bx)};
+  // 한 쪽에 p문제를 r줄로 놓을 때 들어가는 가장 큰 칸(못 넣으면 0)
+  const best=(p,r)=>{const k=Math.ceil(p/r),rowH=(pageH-(r-1)*GAP)/r;let bx=Math.min(BXMAX,W/k-FUR);
+    while(bx>=BXMIN&&needAt(bx)>rowH)bx-=4;return bx>=BXMIN?Math.floor(bx):0};
+  let pick=null;
+  for(let pages=1;pages<=n&&!pick;pages++){const p=Math.ceil(n/pages);let b=null;
+    for(let r=1;r<=4&&r<=p;r++){const bx=best(p,r);if(bx&&(!b||bx>b.bx))b={bx,r,p,pages}}
+    if(b)pick=b}
+  // 칸을 가장 작게 해도 긴 예문이 쪽을 넘으면, 칸은 그대로 두고 예문 글자만 줄임
+  let qfFix=0;
+  if(!pick){const p=Math.max(1,Math.floor(W/(BXMIN+FUR)));pick={bx:BXMIN,r:1,p,pages:Math.ceil(n/p)};
+    setBx(BXMIN);qfFix=parseFloat(sh.style.getPropertyValue("--qf"));
+    while(qfFix>15&&measure()>pageH){qfFix--;sh.style.setProperty("--qf",qfFix+"px")}}
+  setBx(pick.bx);if(qfFix)sh.style.setProperty("--qf",qfFix+"px");
+  const k=Math.ceil(pick.p/pick.r);
+  sh.style.setProperty("--ch",Math.floor(Math.max(measure(),(pageH-(pick.r-1)*GAP)/pick.r))+"px");
+  // 지금 쪽만 보이게
+  const cur=Math.min(Math.max(0,SH.pg||0),pick.pages-1);SH.pg=cur;
+  PG={pages:pick.pages,p:pick.p,cur};
+  const vis=cols.filter((c,i)=>{const on=i>=cur*pick.p&&i<(cur+1)*pick.p;c.style.display=on?"":"none";return on});
+  for(let i=k-1;i<vis.length-1;i+=k){const b=document.createElement("div");b.className="rbr";vis[i].after(b)}
 }
+let PG={pages:1,p:1,cur:0};
 function renderMeter(){
   const n=SH.n,ok=SH.done?okCount():0,pct=SH.done?ok/n:0;
   $("#meter").innerHTML=`<div class="mh">がんばりメーター</div>
@@ -852,14 +877,15 @@ function renderMeter(){
 }
 function renderTools(){
   const t=$("#tools");
-  if(SH.done){t.innerHTML=`<button class="go" id="nextBtn">다음 시트</button>`;return}
-  if(SH.rev){t.innerHTML=`<span class="note">틀린 문제를 눌러 ×로 바꾸세요 · 누른 문제의 한자 메모가 아래에 나와요</span><button class="go red" id="finBtn">기록하기</button>`;return}
-  t.innerHTML=`
+  const pager=PG.pages>1?`<span class="pager"><button class="tb" id="pgPrev" aria-label="앞 쪽"${PG.cur<=0?" disabled":""}>‹</button>${PG.cur+1} / ${PG.pages}쪽<button class="tb" id="pgNext" aria-label="다음 쪽"${PG.cur>=PG.pages-1?" disabled":""}>›</button></span>`:"";
+  if(SH.done){t.innerHTML=`${pager}<button class="go" id="nextBtn">다음 시트</button>`;return}
+  if(SH.rev){t.innerHTML=`${pager}<span class="note">틀린 문제를 눌러 ×로 바꾸세요 · 누른 문제의 한자 메모가 아래에 나와요</span><button class="go red" id="finBtn">기록하기</button>`;return}
+  t.innerHTML=`${pager}
     <button class="tb" data-t="pen" aria-pressed="${tool==="pen"}" aria-label="펜"><span class="dot"></span><span class="lb">펜</span></button>
     <button class="tb" data-t="er" aria-pressed="${tool==="er"}" aria-label="지우개">◻<span class="lb">지우개</span></button>
     <button class="tb" id="undoBtn" aria-label="되돌리기">↶<span class="lb">되돌리기</span></button>
-    <button class="tb${clearArm?" warn":""}" id="clrBtn">${clearArm?"한 번 더 누르면 다 지워요":"모두 지우기"}</button>
-    <button class="tb" id="fgBtn" aria-pressed="${finger}">손가락 필기 ${finger?"켬":"끔"}</button>
+    <button class="tb${clearArm?" warn":""}" id="clrBtn">${clearArm?"한 번 더 누르면 지워요":"모두 지우기"}</button>
+    <button class="tb" id="fgBtn" aria-pressed="${finger}">손가락 ${finger?"켬":"끔"}</button>
     <button class="go" id="revBtn">答え合わせ</button>`;
 }
 function renderTip(){
@@ -931,18 +957,20 @@ function setupCanvas(cv,i){
   const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
   const col=inkColor();for(const s of (SH.ink[i]||[]))drawStroke(ctx,s,col);
   let cur=null;
+  // 캔버스는 그림만 그리고, 입력은 칸(.col)에서 받음. 펜슬은 칸 어디서나, 손가락은 네모·괄호 안에서만 써짐 → 빈 곳을 밀면 스크롤
+  const host=cv.parentElement,ZONE=".bx,.br,.ob,.run";
   const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*2),Math.round((e.clientY-r.top)*2)]};
-  cv.addEventListener("touchstart",e=>{const t=e.touches[0];if(t&&t.touchType==="stylus")e.preventDefault()},{passive:false});
-  cv.addEventListener("pointerdown",e=>{
+  host.addEventListener("touchstart",e=>{const t=e.touches[0];if(t&&t.touchType==="stylus"&&!SH.rev)e.preventDefault()},{passive:false});
+  host.addEventListener("pointerdown",e=>{
     if(SH.rev)return;
     if(e.pointerType==="pen"&&!penSeen){penSeen=true;finger=false;LSset("kd_pen",true);document.body.classList.toggle("finger",finger);renderTools();toast("펜슬을 찾았어요 · 이제 손가락은 스크롤만 해요")}
-    if(e.pointerType==="touch"&&!finger)return;
-    e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    if(e.pointerType==="touch"&&(!finger||!e.target.closest(ZONE)))return;
+    e.preventDefault();try{host.setPointerCapture(e.pointerId)}catch(_){}
     if(!SH.t0){SH.t0=Date.now()}
     const [x,y]=pt(e);cur=[tool==="er"?1:0,x,y];(SH.ink[i]=SH.ink[i]||[]).push(cur);undoStack.push(i);
     drawStroke(ctx,cur,col);clearArm=false;
   });
-  cv.addEventListener("pointermove",e=>{
+  host.addEventListener("pointermove",e=>{
     if(!cur)return;e.preventDefault();
     const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
     const c=inkColor();
@@ -950,7 +978,7 @@ function setupCanvas(cv,i){
       cur.push(x,y);const er=cur[0]===1;ctx.save();ctx.globalCompositeOperation=er?"destination-out":"source-over";ctx.strokeStyle=c;ctx.lineWidth=er?16:2.8;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(lx/2,ly/2);ctx.lineTo(x/2,y/2);ctx.stroke();ctx.restore()}
   });
   const end=()=>{if(cur){cur=null;saveSheetSoon()}};
-  cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);cv.addEventListener("lostpointercapture",end);
+  host.addEventListener("pointerup",end);host.addEventListener("pointercancel",end);host.addEventListener("lostpointercapture",end);
 }
 function redrawCol(i){const cv=document.querySelector(`canvas.ink[data-i="${i}"]`);if(!cv)return;const ctx=cv.getContext("2d");ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();const c=inkColor();for(const s of (SH.ink[i]||[]))drawStroke(ctx,s,c)}
 
@@ -1030,6 +1058,7 @@ document.addEventListener("click",e=>{
   if(t.id==="undoBtn"){const i=undoStack.pop();if(i!=null&&SH.ink[i]&&SH.ink[i].length){SH.ink[i].pop();redrawCol(i);saveSheetSoon()}return}
   if(t.id==="clrBtn"){if(!clearArm){clearArm=true;renderTools();setTimeout(()=>{if(clearArm){clearArm=false;renderTools()}},3000);return}clearArm=false;SH.ink={};undoStack=[];LSset("kd_sheet",SH);render();return}
   if(t.id==="fgBtn"){finger=!finger;document.body.classList.toggle("finger",finger);renderTools();return}
+  if(t.id==="pgPrev"||t.id==="pgNext"){SH.pg=(SH.pg||0)+(t.id==="pgNext"?1:-1);selIdx=-1;saveSheetSoon();render();return}
   if(t.id==="revBtn"){reveal();return}
   if(t.id==="finBtn"){finish();return}
   if(t.classList.contains("col")&&SH&&SH.rev){
