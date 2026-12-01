@@ -140,6 +140,44 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 .star{flex:none;border:0;background:transparent;color:var(--line);font-size:21px;line-height:1;min-width:34px;min-height:34px;padding:0;position:relative;z-index:5}
 .star.on{color:#E9A21A}
 .cpanel{grid-column:1/-1}
+/* 학습 달력 */
+.cal{grid-column:1/-1}
+.calh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.calh b{font-family:var(--f-head);font-size:17px}
+.calh .tb{min-height:34px;min-width:40px;justify-content:center;font-size:17px;padding:0 8px}
+.calh small{margin-left:auto;color:var(--sub);font-size:13.5px}
+.calh .stk{font-size:13.5px;color:var(--red)}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cw{text-align:center;font-size:12px;color:var(--sub);font-family:var(--f-head);padding-bottom:2px}
+.cw:first-child{color:var(--red)}
+.cd{min-height:56px;border-radius:8px;background:color-mix(in srgb,var(--faint) 45%,var(--paper));padding:3px 5px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.cd.out{visibility:hidden}
+.cd .dn{align-self:flex-start;font-size:12px;line-height:1.2;color:var(--sub);font-variant-numeric:tabular-nums}
+.cd.today{box-shadow:inset 0 0 0 2px var(--g)}
+.cd.on{background:color-mix(in srgb,var(--g) 13%,var(--paper))}
+.stamp{width:24px;height:24px;border-radius:50%;background:var(--g);color:var(--on-g);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;margin-top:-4px}
+.cd .cn{font-size:11.5px;line-height:1.2;font-family:var(--f-head);color:var(--ink)}
+/* ★ 모음 카드 */
+.colv{display:flex;flex-direction:column;gap:10px}
+.cbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cbar .sp{flex:1}
+.cf{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 12px;min-height:36px;font-family:var(--f-head);font-size:13.5px}
+.cf[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cf small{opacity:.7;margin-left:2px}
+.cbar .go{min-height:40px;font-size:15px;padding:0 16px;margin-left:0}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
+.cc{position:relative;display:flex;align-items:center;gap:12px;background:var(--paper);border:1.5px solid var(--faint);border-radius:12px;padding:8px 32px 8px 12px;min-height:70px}
+.ccw{font-family:var(--f-ja);font-weight:600;font-size:25px;line-height:1.6;white-space:nowrap;flex:none}
+.ccw rt{font-size:11px;font-weight:400;color:var(--red)}
+.ccw .vs{font-size:16px}
+.cci{min-width:0;display:flex;flex-direction:column;gap:3px}
+.ccr{font-family:var(--f-ja);font-size:14px;color:var(--red)}
+.ccm{font-size:13.5px;color:var(--ink);line-height:1.35}
+.cct{display:flex;gap:5px;flex-wrap:wrap;font-size:11.5px;color:var(--sub)}
+.cct span{background:color-mix(in srgb,var(--faint) 70%,var(--paper));border-radius:6px;padding:0 6px}
+.ccx{position:absolute;top:4px;right:4px;border:0;background:transparent;color:var(--sub);font-size:17px;min-width:30px;min-height:30px}
+.colhide .cc{cursor:pointer}
+.colhide .cc:not(.show) :is(.ccw rt,.ccr,.ccm){visibility:hidden}
 .cgrp{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--faint);padding-top:8px}
 .cpanel h2+.cgrp{border-top:0;padding-top:0}
 .cgh{display:flex;align-items:center;gap:8px;font-family:var(--f-head)} .cgh small{color:var(--sub);font-size:12.5px} .cgh .tb{margin-left:auto;min-height:34px;font-size:13px}
@@ -273,7 +311,8 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
       </div>
       <button class="chip" id="sentBtn" aria-pressed="true">例文</button>
       <button class="chip" id="glossBtn" aria-pressed="false">뜻</button>
-      <button class="chip recb" id="recBtn">기록</button>
+      <button class="chip recb" id="colBtn">★ 모음</button>
+      <button class="chip" id="recBtn">달력·기록</button>
       <button class="newb" id="newBtn">새 시트</button>
     </div>
   </div>
@@ -286,11 +325,12 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 </div>
 
 <div class="ov" id="memoOv" hidden><div class="ovb"><div class="ovh">漢字メモ<button class="tb ovx" data-close="memoOv">닫기</button></div><div class="memo" id="memo"></div></div></div>
-<div class="ov" id="recOv" hidden><div class="ovb"><div class="ovh">기록<button class="tb ovx" data-close="recOv">닫기</button></div><section class="rec" id="rec"></section></div></div>
+<div class="ov" id="recOv" hidden><div class="ovb"><div class="ovh">달력·기록<button class="tb ovx" data-close="recOv">닫기</button></div><section class="rec" id="rec"></section></div></div>
+<div class="ov" id="colOv" hidden><div class="ovb"><div class="ovh">★ 모아둔 한자<button class="tb ovx" data-close="colOv">닫기</button></div><div class="colv" id="colView"></div></div></div>
 
 <script>
 "use strict";
-const BUILD="2026-12-01.3";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-02.1";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -646,7 +686,7 @@ function pick(g,m,n){
 let COL=LS("kd_col")||{};for(const m of MODES)COL[m]=COL[m]||{};   // COL[m][key]="2026-12-01"
 const colN=()=>MODES.reduce((s,m)=>s+Object.keys(COL[m]).length,0);
 const saveCol=()=>{LSset("kd_col",COL);pushDb(new Set());updRecBtn()};
-function updRecBtn(){const n=colN(),b=$("#recBtn");if(b)b.textContent="기록"+(n?` ★${n}`:"")}
+function updRecBtn(){const b=$("#colBtn");if(b)b.textContent="★ 모음 "+colN()}
 function colLabel(m,k){if(m==="a"){const e=AMAP[k];return e?`${e.a.w}⇔${e.b.w}`:k.replace("|","⇔")}return k}
 // 모아둔 key → 문제를 낼 수 있는 항목
 function colItem(m,key){
@@ -968,6 +1008,47 @@ function renderMemo(){
       ${frames?`<div class="so" aria-label="획순">${frames}</div>`:""}</div></div>`;
   }).join("");
 }
+/* ---------- 학습 달력: 그날 공부했는지 · 시트 몇 장 ---------- */
+let calM=null;
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function calHtml(){
+  const now=new Date();if(!calM)calM={y:now.getFullYear(),m:now.getMonth()};
+  const by={};for(const h of H){(by[h.d]=by[h.d]||{n:0,q:0}).n++;by[h.d].q+=h.n||0}
+  const first=new Date(calM.y,calM.m,1),days=new Date(calM.y,calM.m+1,0).getDate(),td=today();
+  let cells=["일","월","화","수","목","금","토"].map(w=>`<div class="cw">${w}</div>`).join("");
+  for(let i=0;i<first.getDay();i++)cells+=`<div class="cd out"></div>`;
+  let dayN=0,sheetN=0;
+  for(let d=1;d<=days;d++){const k=ymd(new Date(calM.y,calM.m,d)),r=by[k];if(r){dayN++;sheetN+=r.n}
+    cells+=`<div class="cd${r?" on":""}${k===td?" today":""}"><span class="dn">${d}</span>${r?`<span class="stamp" aria-label="공부함">✓</span><span class="cn">${r.n}장</span>`:""}</div>`}
+  // 연속: 오늘(아직 안 했으면 어제)부터 거꾸로
+  let streak=0;const c=new Date();if(!by[td])c.setDate(c.getDate()-1);
+  while(by[ymd(c)]){streak++;c.setDate(c.getDate()-1)}
+  return `<div class="panel cal"><div class="calh"><button class="tb" data-calmove="-1" aria-label="지난달">‹</button><b>${calM.y}年${calM.m+1}月</b><button class="tb" data-calmove="1" aria-label="다음 달">›</button>
+    <small>이번 달 ${dayN}일 · 시트 ${sheetN}장${streak?` · <b class="stk">연속 ${streak}일</b>`:""}</small></div><div class="calg">${cells}</div></div>`;
+}
+/* ---------- ★ 모음: 모아둔 한자를 카드로 ---------- */
+let colF="all",colHide=false;
+function colEntries(){const out=[];for(const m of MODES)for(const k in COL[m])out.push({m,k,d:COL[m][k]});return out.sort((a,b)=>String(b.d).localeCompare(String(a.d)))}
+function colCard(e){
+  const {m,k}=e;let big=esc(k),read="",mean="",g=0;
+  if(WMODES.includes(m)){const w=WORD[k];if(w){big=rubyW(w);mean=w.ko;g=w.g}}
+  else if(m==="d"||m==="s"){const c=BY[k];if(c){read=[...c.on,...c.kun.map(y=>y.replace(".",""))].slice(0,5).join("・")+(m==="s"?` · ${c.n}画`:"");mean=c.hun;g=c.g}}
+  else if(m==="a"){const a=AMAP[k];if(a){big=`${rubyW(a.a)}<span class="vs">⇔</span>${rubyW(a.b)}`;mean=`${a.a.ko} ↔ ${a.b.ko}`;g=a.g}}
+  else{const j=JMAP[k];if(j){big=[...j.w].map((ch,i)=>`<ruby>${esc(ch)}<rt>${esc(j.rs[i])}</rt></ruby>`).join("");mean=j.ko;g=j.g}}
+  const again=(P[m][k]||[])[1]||0;
+  return `<div class="cc"><div class="ccw">${big}</div><div class="cci">${read?`<div class="ccr">${esc(read)}</div>`:""}<div class="ccm">${esc(mean)}</div>
+    <div class="cct"><span>${MNAME[m]}</span>${g?`<span>${esc(GNAME(g))}</span>`:""}${again?`<span>★ ${again}번</span>`:""}</div></div>
+    <button class="ccx" data-uncol="${m}|${esc(k)}" aria-label="모음에서 빼기">×</button></div>`;
+}
+function renderCol(){
+  const all=colEntries(),cnt={all:all.length};for(const e of all)cnt[e.m]=(cnt[e.m]||0)+1;
+  if(colF!=="all"&&!cnt[colF])colF="all";
+  const list=all.filter(e=>colF==="all"||e.m===colF);
+  const chips=["all",...MODES].filter(m=>m==="all"||cnt[m]).map(m=>`<button class="cf" data-cf="${m}" aria-pressed="${colF===m}">${m==="all"?"전체":MNAME[m]} <small>${cnt[m]||0}</small></button>`).join("");
+  $("#colView").innerHTML=`<div class="cbar">${chips}<span class="sp"></span><button class="tb" id="colHide" aria-pressed="${colHide}">${colHide?"답 보이기":"답 가리기"}</button>${colF!=="all"?`<button class="go" data-colsheet="${colF}">이걸로 시트 만들기</button>`:""}</div>
+    ${colHide&&list.length?`<p class="note">카드를 누르면 읽기와 뜻이 보여요.</p>`:""}
+    ${list.length?`<div class="clist${colHide?" colhide":""}">${list.map(colCard).join("")}</div>`:`<p class="note">아직 모아둔 한자가 없어요. 문제 줄의 ☆을 누르면 여기에 모여요.</p>`}`;
+}
 function renderRec(){
   const el=$("#rec");if(!KAN){el.innerHTML="";return}
   const learned=new Set();
@@ -976,12 +1057,9 @@ function renderRec(){
   for(const k of KAN){tot[k.g]=(tot[k.g]||0)+1;if(learned.has(k.c))got[k.g]=(got[k.g]||0)+1}
   const rows=GR.filter(x=>x.g).map(x=>{const t=tot[x.g]||0,g=got[x.g]||0;return `<div class="prow" style="--tc:var(--g${x.g})"><span class="gn">${x.n}</span><span class="pb"><i style="width:${t?Math.round(100*g/t):0}%"></i></span><span class="pn">${g} / ${t}자</span></div>`}).join("");
   const hs=H.slice(-12).reverse().map(h=>`<div class="hrow" style="--tc:var(--g${h.g})"><span class="d">${esc(h.d.slice(5).replace("-","/"))}</span><span class="gn">${esc(GNAME(h.g))}</span><span>${MNAME[h.m]||""} ·${fmt(h.sec)}</span><span class="sc">${h.ok}/${h.n}</span></div>`).join("");
-  const cg=MODES.map(m=>{const ks=Object.keys(COL[m]);if(!ks.length)return "";
-    const chips=ks.map(k=>`<button class="cchip" data-uncol="${m}|${esc(k)}" aria-label="${esc(colLabel(m,k))} 빼기"><span class="ja">${esc(colLabel(m,k))}</span><span class="cx">×</span></button>`).join("");
-    return `<div class="cgrp"><div class="cgh"><b>${MNAME[m]}</b><small>${ks.length}개</small><button class="tb" data-colsheet="${m}">이걸로 시트 만들기</button></div><div class="cchips">${chips}</div></div>`}).join("");
-  el.innerHTML=`<div class="panel cpanel"><h2>★ 모아둔 한자 <small>문제 줄의 ☆을 누르면 담겨요 · 칩을 누르면 빠져요</small></h2>${cg||`<p class="note">아직 없어요. 문제 줄 왼쪽의 ☆을 누르거나, 채점 뒤 「★ 틀린 것 담기」를 누르세요.</p>`}</div>
-    <div class="panel"><h2>학년별로 맞혀 본 한자 <small>어느 유형이든 한 번이라도 ○</small></h2>${rows}</div>
-    <div class="panel"><h2>지난 시트 <small>${H.length}장</small></h2>${hs?`<div class="hist">${hs}</div>`:`<p class="note">아직 기록한 시트가 없어요. 「答え合わせ」 후 「기록하기」를 누르면 여기에 쌓여요.</p>`}
+  el.innerHTML=`${calHtml()}
+    <div class="panel"><h2>학년별로 맞혀 본 한자 <small>어느 유형이든 ★ 없이 한 번이라도</small></h2>${rows}</div>
+    <div class="panel"><h2>지난 시트 <small>${H.length}장</small></h2>${hs?`<div class="hist">${hs}</div>`:`<p class="note">아직 기록한 시트가 없어요. 「答え合わせ」 후 「기록하고 다음 시트」를 누르면 여기에 쌓여요.</p>`}
       <p class="note">${dbState}</p><p class="note">획순 데이터: KanjiVG © Ulrich Apel (CC BY-SA 3.0) · 앱 버전 ${BUILD}</p></div>`;
 }
 
@@ -1043,7 +1121,7 @@ function finish(){
   const stars=SH.n-ok;
   SH.done=true;saveP();pushDb(dirty);
   newSheet();window.scrollTo({top:0});
-  toast(`기록했어요 · ★ ${stars}개는 「기록」에 모여 있어요`);
+  toast(`기록했어요 · ★ ${stars}개는 「★ 모음」에 있어요`);
 }
 let tickT=null;
 function tick(){clearInterval(tickT);if(!SH||SH.rev)return;tickT=setInterval(()=>{const el=$("#time");if(!el)return;const s=elapsed();el.textContent=fmt(s);el.classList.toggle("over",s>goalMin()*60)},1000)}
@@ -1098,17 +1176,22 @@ async function initDb(){
 /* ---------- 이벤트 ---------- */
 document.addEventListener("click",e=>{
   const ov=e.target.closest(".ov");if(ov&&e.target===ov){ov.hidden=true;return}   // 창 바깥을 누르면 닫힘
-  const t=e.target.closest("button,.q[data-i]");if(!t)return;
+  const t=e.target.closest("button,.q[data-i],.cc");if(!t)return;
+  if(t.classList.contains("cc")){if(colHide)t.classList.toggle("show");return}
+  if(t.id==="colBtn"){renderCol();$("#colOv").hidden=false;return}
+  if(t.dataset.cf){colF=t.dataset.cf;renderCol();return}
+  if(t.id==="colHide"){colHide=!colHide;renderCol();return}
+  if(t.dataset.calmove){calM.m+=+t.dataset.calmove;if(calM.m<0){calM.m=11;calM.y--}if(calM.m>11){calM.m=0;calM.y++}renderRec();return}
   if(t.dataset.close){$("#"+t.dataset.close).hidden=true;return}
   if(t.dataset.memo){openMemo(+t.dataset.memo);return}
   if(t.dataset.star){const i=+t.dataset.star,q=SH&&R(SH.items[i],SH.m);if(!q)return;const c=COL[SH.m];
     if(c[q.key])delete c[q.key];else c[q.key]=today();saveCol();
     const on=!!c[q.key];t.classList.toggle("on",on);t.textContent=on?"★":"☆";t.setAttribute("aria-pressed",on);
     const sn=$("#starN");if(sn)sn.textContent=starN();
-    toast(on?"모아뒀어요 · 「기록」에서 볼 수 있어요":"모음에서 뺐어요");return}
-  if(t.dataset.uncol){const v=t.dataset.uncol,m=v[0],k=v.slice(2);delete COL[m][k];saveCol();renderRec();if(SH&&SH.m===m&&SH.items.length)render();return}
-  if(t.dataset.colsheet){UI.m=t.dataset.colsheet;saveUI();$("#recOv").hidden=true;newSheet(true);window.scrollTo({top:0});return}
-  if(t.id==="recBtn"){renderRec();$("#recOv").hidden=false;return}
+    toast(on?"모아뒀어요 · 「★ 모음」에서 볼 수 있어요":"모음에서 뺐어요");return}
+  if(t.dataset.uncol){const v=t.dataset.uncol,m=v[0],k=v.slice(2);delete COL[m][k];saveCol();renderCol();if(SH&&SH.m===m&&SH.items.length)render();return}
+  if(t.dataset.colsheet){UI.m=t.dataset.colsheet;saveUI();$("#colOv").hidden=true;newSheet(true);window.scrollTo({top:0});return}
+  if(t.id==="recBtn"){calM=null;renderRec();$("#recOv").hidden=false;return}
   if(t.classList.contains("tab")){UI.g=+t.dataset.g;saveUI();if(!SH||SH.done||!SH.t0||SH.g===UI.g)newSheet();else{renderTabs();toast("쓰던 시트는 그대로 있어요 · 「새 시트」로 바꿔요")}return}
   if(t.dataset.m){UI.m=t.dataset.m;saveUI();if(!SH||SH.done||!SH.t0)newSheet();else{renderTabs();toast("쓰던 시트는 그대로 있어요 · 「새 시트」로 바꿔요")}return}
   if(t.dataset.n){UI.n=+t.dataset.n;saveUI();if(!SH||SH.done||!SH.t0)newSheet();else renderTabs();return}
