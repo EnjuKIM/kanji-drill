@@ -135,6 +135,16 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 .mk.x::before{transform:translate(-50%,-50%) rotate(45deg)} .mk.x::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .rev .q[data-i]{cursor:pointer}
 .q.sel{background:color-mix(in srgb,var(--g) 8%,transparent)}
+.star{flex:none;border:0;background:transparent;color:var(--line);font-size:21px;line-height:1;min-width:34px;min-height:34px;padding:0;position:relative;z-index:5}
+.star.on{color:#E9A21A}
+.cpanel{grid-column:1/-1}
+.cgrp{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--faint);padding-top:8px}
+.cpanel h2+.cgrp{border-top:0;padding-top:0}
+.cgh{display:flex;align-items:center;gap:8px;font-family:var(--f-head)} .cgh small{color:var(--sub);font-size:12.5px} .cgh .tb{margin-left:auto;min-height:34px;font-size:13px}
+.cchips{display:flex;flex-wrap:wrap;gap:6px}
+.cchip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:2px 6px 2px 12px;min-height:34px;font-size:15px}
+.cchip .ja{font-family:var(--f-ja);font-weight:600}
+.cchip .cx{color:var(--sub);font-size:13px;padding:0 4px}
 .qi{display:none;flex:none;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;font-size:12px;padding:0 9px;min-height:30px;position:relative;z-index:5}
 .rev .qi{display:inline-flex;align-items:center}
 .pager{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-head);font-weight:700;font-size:15px}
@@ -278,7 +288,7 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 
 <script>
 "use strict";
-const BUILD="2026-11-30.7";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-01.1";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -630,11 +640,32 @@ function pick(g,m,n){
   for(const it of sorted){if(out.length>=n)break;if(!out.includes(it))out.push(it)}
   return out;
 }
-function newSheet(){
+/* ---------- 모아둔 한자(내가 ☆로 고른 문제) ---------- */
+let COL=LS("kd_col")||{};for(const m of MODES)COL[m]=COL[m]||{};   // COL[m][key]="2026-12-01"
+const colN=()=>MODES.reduce((s,m)=>s+Object.keys(COL[m]).length,0);
+const saveCol=()=>{LSset("kd_col",COL);pushDb(new Set());updRecBtn()};
+function updRecBtn(){const n=colN(),b=$("#recBtn");if(b)b.textContent="기록"+(n?` ★${n}`:"")}
+function colLabel(m,k){if(m==="a"){const e=AMAP[k];return e?`${e.a.w}⇔${e.b.w}`:k.replace("|","⇔")}return k}
+// 모아둔 key → 문제를 낼 수 있는 항목
+function colItem(m,key){
+  if(WMODES.includes(m)){const it=WORD[key];return it&&(m!=="o"||isOk(it))?it:null}
+  if(m==="d"){const k=BY[key];return k?(DPOOL[k.g]||[]).find(x=>x.c===key)||null:null}
+  if(m==="s"){const k=BY[key];return k&&k.s.length>=3?{key,c:key,g:k.g}:null}
+  if(m==="a")return AMAP[key]||null;
+  if(m==="j")return JMAP[key]||null;
+  return null;
+}
+function newSheet(fromCol){
   if(!KAN)return;
-  const items=pick(UI.g,UI.m,UI.n);
+  let items;
+  if(fromCol){
+    const src=Object.keys(COL[UI.m]||{}).map(k=>colItem(UI.m,k)).filter(Boolean);
+    if(!src.length){toast("이 유형에 모아둔 문제가 없어요");return}
+    const rank=it=>{const r=P[UI.m][it.key];return r?1+r[0]-.6*r[1]+Math.random():Math.random()};
+    items=src.map(it=>({it,s:rank(it)})).sort((a,b)=>a.s-b.s).map(x=>x.it).slice(0,UI.n);
+  }else items=pick(UI.g,UI.m,UI.n);
   const stage=H.filter(h=>h.g===UI.g&&h.m===UI.m).length+1;
-  SH={id:Date.now(),lv:2,g:UI.g,m:UI.m,n:items.length,items:items.map(it=>rawOf(it,UI.m)),stage,t0:0,el:0,rev:false,done:false,marks:[],ink:{}};
+  SH={id:Date.now(),lv:2,col:!!fromCol,g:UI.g,m:UI.m,n:items.length,items:items.map(it=>rawOf(it,UI.m)),stage,t0:0,el:0,rev:false,done:false,marks:[],ink:{}};
   undoStack=[];selIdx=-1;LSset("kd_sheet",SH);render();fillSent();
 }
 
@@ -771,6 +802,7 @@ function renderTabs(){
   for(const b of document.querySelectorAll("#nSeg button"))b.setAttribute("aria-pressed",+b.dataset.n===UI.n);
   $("#glossBtn").setAttribute("aria-pressed",!!UI.gl[UI.m]);
   $("#sentBtn").setAttribute("aria-pressed",!!UI.sent);
+  updRecBtn();
 }
 const INSTR={
   y:`<span class="ul">　　</span>の漢字の読み方を書きましょう。`,
@@ -834,9 +866,9 @@ function buildPage(sh,C){
   const idx=[];for(let i=cur*p;i<Math.min(n,(cur+1)*p);i++)idx.push(i);
   const hasSent=idx.some(i=>QS[i]&&QS[i].it&&UI.sent&&WMODES.includes(SH.m)&&SENT[QS[i].it.w]);
   const row=i=>{const q=QS[i];if(!q)return `<div class="q"></div>`;
-    const r=rowParts(q,gl);const mk=SH.rev?(SH.marks[i]?"o":"x"):"";
+    const r=rowParts(q,gl);const mk=SH.rev?(SH.marks[i]?"o":"x"):"";const on=!!COL[SH.m][q.key];
     return `<div class="q${selIdx===i?" sel":""}" data-i="${i}">
-      <div class="cue"><span class="num">${i+1}</span><span class="ct">${r.cue}${r.gl?`<span class="gl">${esc(r.gl)}</span>`:""}</span><button class="qi" data-memo="${i}">메모</button></div>
+      <div class="cue"><span class="num">${i+1}</span><span class="ct">${r.cue}${r.gl?`<span class="gl">${esc(r.gl)}</span>`:""}</span><button class="qi" data-memo="${i}">메모</button><button class="star${on?" on":""}" data-star="${i}" aria-pressed="${on}" aria-label="모아두기">${on?"★":"☆"}</button></div>
       <div class="notes">${r.notes}</div>
       <div class="mk ${mk}"></div><canvas class="ink" data-i="${i}"></canvas></div>`};
   const colsHtml=[];for(let c=0;c<C;c++){const part=idx.slice(c*rpc,(c+1)*rpc);
@@ -846,7 +878,7 @@ function buildPage(sh,C){
   sh.style.setProperty("--ph",H+"px");sh.style.setProperty("--cols",C);sh.style.setProperty("--rpc",rpc);sh.style.setProperty("--cue",cueW(hasSent)+"%");
   sh.innerHTML=`<div class="ptitle"><span class="stage"><small>ステージ</small><b>${SH.stage}</b></span>
       <span class="instr">${INSTR[SH.m]}</span>
-      <span class="pmeta">${esc(GNAME(SH.g))} · ${esc(MNAME[SH.m])} · ${SH.n}問${pages>1?` · ${cur+1}/${pages}쪽`:""}</span></div>
+      <span class="pmeta">${SH.col?"★ 모아둔 문제":esc(GNAME(SH.g))} ·${esc(MNAME[SH.m])} · ${SH.n}問${pages>1?` · ${cur+1}/${pages}쪽`:""}</span></div>
     <div class="cols">${colsHtml.join("")}</div>
     <div class="sum">
       <div class="fbox"><span class="jl">学習日</span><span class="day">${d.getMonth()+1}月${d.getDate()}日</span></div>
@@ -882,8 +914,9 @@ function buildPage(sh,C){
 function renderTools(){
   const t=$("#tools");
   const pager=PG.pages>1?`<span class="pager"><button class="tb" id="pgPrev" aria-label="앞 쪽"${PG.cur<=0?" disabled":""}>‹</button>${PG.cur+1} / ${PG.pages}쪽<button class="tb" id="pgNext" aria-label="다음 쪽"${PG.cur>=PG.pages-1?" disabled":""}>›</button></span>`:"";
-  if(SH.done){t.innerHTML=`${pager}<button class="go" id="nextBtn">다음 시트</button>`;return}
-  if(SH.rev){t.innerHTML=`${pager}<span class="note">틀린 문제는 줄을 눌러 ×로 · 「메모」를 누르면 한자 정보</span><button class="go red" id="finBtn">기록하기</button>`;return}
+  const cw=`<button class="tb" id="colWrong">★ 틀린 것 담기</button>`;
+  if(SH.done){t.innerHTML=`${pager}${cw}<button class="go" id="nextBtn">다음 시트</button>`;return}
+  if(SH.rev){t.innerHTML=`${pager}${cw}<span class="note">틀린 줄을 눌러 × · 「메모」 한자 정보</span><button class="go red" id="finBtn">기록하기</button>`;return}
   t.innerHTML=`${pager}
     <button class="tb" data-t="pen" aria-pressed="${tool==="pen"}" aria-label="펜"><span class="dot"></span><span class="lb">펜</span></button>
     <button class="tb" data-t="er" aria-pressed="${tool==="er"}" aria-label="지우개">◻<span class="lb">지우개</span></button>
@@ -896,7 +929,7 @@ function renderTip(){
   const el=$("#tip");if(!el)return;
   let msg;
   if(SH.done){const ok=okCount(),n=SH.n;const r=ok/n;msg=`<span class="ja">${r===1?"カンペキ！":r>=.6?"ガンバレ！あと少し。":"あれっ？もう一回やってみよう。"}</span> ${ok}/${n}問 · ${fmt(SH.el)}${SH.el<=goalMin()*60?" · 목표 시간 안에 끝냈어요":""}`}
-  else if(SH.rev){msg=dataTip()||`빨간 글씨가 정답이에요. 틀린 것만 줄을 눌러 ×로 바꾸세요.`}
+  else if(SH.rev){msg=`<b>스스로 채점</b> · 앱은 손글씨를 읽지 못해서 처음엔 모두 ○예요. 빨간 정답과 내 글씨를 비교해 틀린 줄을 눌러 ×로 바꾸세요.`}
   else msg={y:`밑줄 친 한자의 읽는 법을 오른쪽 （　）에 ひらがな로 써요.`,
     k:`밑줄 친 ひらがな를 오른쪽 네모 칸에 한자로 써요.`,
     o:`밑줄 친 말을 한자와 送りがな로 （　）에 써요. 어디까지 한자인지가 포인트.`,
@@ -941,7 +974,11 @@ function renderRec(){
   for(const k of KAN){tot[k.g]=(tot[k.g]||0)+1;if(learned.has(k.c))got[k.g]=(got[k.g]||0)+1}
   const rows=GR.filter(x=>x.g).map(x=>{const t=tot[x.g]||0,g=got[x.g]||0;return `<div class="prow" style="--tc:var(--g${x.g})"><span class="gn">${x.n}</span><span class="pb"><i style="width:${t?Math.round(100*g/t):0}%"></i></span><span class="pn">${g} / ${t}자</span></div>`}).join("");
   const hs=H.slice(-12).reverse().map(h=>`<div class="hrow" style="--tc:var(--g${h.g})"><span class="d">${esc(h.d.slice(5).replace("-","/"))}</span><span class="gn">${esc(GNAME(h.g))}</span><span>${MNAME[h.m]||""} ·${fmt(h.sec)}</span><span class="sc">${h.ok}/${h.n}</span></div>`).join("");
-  el.innerHTML=`<div class="panel"><h2>학년별로 맞혀 본 한자 <small>어느 유형이든 한 번이라도 ○</small></h2>${rows}</div>
+  const cg=MODES.map(m=>{const ks=Object.keys(COL[m]);if(!ks.length)return "";
+    const chips=ks.map(k=>`<button class="cchip" data-uncol="${m}|${esc(k)}" aria-label="${esc(colLabel(m,k))} 빼기"><span class="ja">${esc(colLabel(m,k))}</span><span class="cx">×</span></button>`).join("");
+    return `<div class="cgrp"><div class="cgh"><b>${MNAME[m]}</b><small>${ks.length}개</small><button class="tb" data-colsheet="${m}">이걸로 시트 만들기</button></div><div class="cchips">${chips}</div></div>`}).join("");
+  el.innerHTML=`<div class="panel cpanel"><h2>★ 모아둔 한자 <small>문제 줄의 ☆을 누르면 담겨요 · 칩을 누르면 빠져요</small></h2>${cg||`<p class="note">아직 없어요. 문제 줄 왼쪽의 ☆을 누르거나, 채점 뒤 「★ 틀린 것 담기」를 누르세요.</p>`}</div>
+    <div class="panel"><h2>학년별로 맞혀 본 한자 <small>어느 유형이든 한 번이라도 ○</small></h2>${rows}</div>
     <div class="panel"><h2>지난 시트 <small>${H.length}장</small></h2>${hs?`<div class="hist">${hs}</div>`:`<p class="note">아직 기록한 시트가 없어요. 「答え合わせ」 후 「기록하기」를 누르면 여기에 쌓여요.</p>`}
       <p class="note">${dbState}</p><p class="note">획순 데이터: KanjiVG © Ulrich Apel (CC BY-SA 3.0) · 앱 버전 ${BUILD}</p></div>`;
 }
@@ -968,6 +1005,7 @@ function setupCanvas(cv,i){
   host.addEventListener("touchstart",e=>{const t=e.touches[0];if(t&&t.touchType==="stylus"&&!SH.rev)e.preventDefault()},{passive:false});
   host.addEventListener("pointerdown",e=>{
     if(SH.rev)return;
+    if(e.target.closest("button"))return;   // ☆·메모 버튼은 글씨로 치지 않음
     if(e.pointerType==="pen"&&!penSeen){penSeen=true;finger=false;LSset("kd_pen",true);document.body.classList.toggle("finger",finger);renderTools();toast("펜슬을 찾았어요 · 이제 손가락은 스크롤만 해요")}
     if(e.pointerType==="touch"&&(!finger||!e.target.closest(ZONE)))return;
     e.preventDefault();try{host.setPointerCapture(e.pointerId)}catch(_){}
@@ -1020,7 +1058,7 @@ let pushQ=new Set(),pushT=null;
 function pushDb(gs){if(!db)return;gs.forEach(g=>pushQ.add(g));pushQ.add("meta");clearTimeout(pushT);pushT=setTimeout(flush,1200)}
 async function flush(){
   if(!db)return;const q=[...pushQ];pushQ.clear();
-  try{for(const g of q){if(g==="meta")await db.doc("drill/meta").set({hist:H});else await db.doc("drill/g"+g).set(packG(g))}
+  try{for(const g of q){if(g==="meta")await db.doc("drill/meta").set({hist:H,col:COL});else await db.doc("drill/g"+g).set(packG(g))}
     dbState="기록은 클라우드에도 저장돼요 · 다른 기기에서 열어도 이어져요.";}
   catch(e){q.forEach(g=>pushQ.add(g));dbState="인터넷이 불안정해서 이 기기에만 저장했어요 · 다음 기록 때 다시 올려요.";}
   renderRec();
@@ -1041,6 +1079,9 @@ async function initDb(){
     const rh=ms.exists?((ms.data()||{}).hist||[]):[];
     const seen=new Set(H.map(h=>h.id));for(const h of rh)if(!seen.has(h.id)){H.push(h);changed=true}H.sort((a,b)=>a.id-b.id);
     if(H.length>rh.length)needPush=true;
+    const rc=ms.exists?((ms.data()||{}).col||{}):{};
+    for(const m of MODES){const r=rc[m]||{};for(const k in r)if(!COL[m][k]){COL[m][k]=r[k];changed=true}for(const k in COL[m])if(!r[k])needPush=true}
+    LSset("kd_col",COL);
     try{const ss=await Promise.all(DOCG.map(g=>db.doc("sent/g"+g).get()));
       ss.forEach(s=>{if(!s.exists)return;for(const row of ((s.data()||{}).rows||[])){if(Array.isArray(row)&&row[0]&&!SENT[row[0]]){SENT[row[0]]=String(row[1]||"");changed=true}}});
       LSset("kd_sent",SENT)}catch(e){}
@@ -1055,6 +1096,14 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("button,.q[data-i]");if(!t)return;
   if(t.dataset.close){$("#"+t.dataset.close).hidden=true;return}
   if(t.dataset.memo){openMemo(+t.dataset.memo);return}
+  if(t.dataset.star){const i=+t.dataset.star,q=SH&&R(SH.items[i],SH.m);if(!q)return;const c=COL[SH.m];
+    if(c[q.key])delete c[q.key];else c[q.key]=today();saveCol();
+    const on=!!c[q.key];t.classList.toggle("on",on);t.textContent=on?"★":"☆";t.setAttribute("aria-pressed",on);
+    toast(on?"모아뒀어요 · 「기록」에서 볼 수 있어요":"모음에서 뺐어요");return}
+  if(t.id==="colWrong"){let n=0;SH.items.forEach((raw,i)=>{if(!SH.marks[i]){const q=R(raw,SH.m);if(q&&!COL[SH.m][q.key]){COL[SH.m][q.key]=today();n++}}});
+    saveCol();render();toast(n?`틀린 ${n}문제를 모아뒀어요`:"새로 담을 틀린 문제가 없어요 · ×로 바꾼 줄이 담겨요");return}
+  if(t.dataset.uncol){const v=t.dataset.uncol,m=v[0],k=v.slice(2);delete COL[m][k];saveCol();renderRec();if(SH&&SH.m===m&&SH.items.length)render();return}
+  if(t.dataset.colsheet){UI.m=t.dataset.colsheet;saveUI();$("#recOv").hidden=true;newSheet(true);window.scrollTo({top:0});return}
   if(t.id==="recBtn"){renderRec();$("#recOv").hidden=false;return}
   if(t.classList.contains("tab")){UI.g=+t.dataset.g;saveUI();if(!SH||SH.done||!SH.t0||SH.g===UI.g)newSheet();else{renderTabs();toast("쓰던 시트는 그대로 있어요 · 「새 시트」로 바꿔요")}return}
   if(t.dataset.m){UI.m=t.dataset.m;saveUI();if(!SH||SH.done||!SH.t0)newSheet();else{renderTabs();toast("쓰던 시트는 그대로 있어요 · 「새 시트」로 바꿔요")}return}
