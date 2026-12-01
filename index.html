@@ -409,7 +409,6 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
       <div class="hstk" id="hstk"></div>
     </header>
     <div class="wk" id="week"></div>
-    <div class="hero" id="hgo"></div>
     <div class="hsec"><div class="hh">학년</div><div class="gchips" id="gchips"></div></div>
     <div class="hsec"><div class="hh">문제 유형 <small>누르면 바로 시작해요</small></div><div class="tgrid" id="tgrid"></div></div>
     <div class="hsec"><div class="hh">더보기</div>
@@ -418,6 +417,7 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
         <button class="tile" id="recBtn" style="--tc:#3A9A5B"><span class="tg">暦</span><span class="tx"><b>달력·기록</b><small id="tRec"></small></span><span class="chev">›</span></button>
       </div>
     </div>
+    <div class="hero" id="hgo"></div>
   </section>
 
   <!-- 시트: 한 장이 화면 한 면 -->
@@ -462,7 +462,7 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-02.7";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-02.8";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
