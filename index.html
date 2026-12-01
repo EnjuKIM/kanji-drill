@@ -298,6 +298,8 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 .cchip .cx{color:var(--sub);font-size:13px;padding:0 4px}
 .qi{display:none;flex:none;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;font-size:12px;padding:0 9px;min-height:30px;position:relative;z-index:5}
 .rev .qi{display:inline-flex;align-items:center}
+.homeb{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--g);border-radius:12px;background:var(--paper);color:var(--g);min-height:48px;padding:0 16px 0 12px;margin-right:6px;font-family:var(--f-head);font-weight:700;font-size:16px;flex:none;box-shadow:0 4px 12px -8px var(--g)}
+.homeb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pager{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-head);font-weight:700;font-size:15px}
 .pager .tb{min-width:44px;justify-content:center;font-size:18px}
 .pager .tb:disabled{opacity:.35}
@@ -408,16 +410,16 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
       <div class="hname"><h1>漢字ドリル</h1><div class="hdate" id="hdate"></div></div>
       <div class="hstk" id="hstk"></div>
     </header>
-    <div class="wk" id="week"></div>
-    <div class="hsec"><div class="hh">학년</div><div class="gchips" id="gchips"></div></div>
-    <div class="hsec"><div class="hh">문제 유형 <small>누르면 바로 시작해요</small></div><div class="tgrid" id="tgrid"></div></div>
-    <div class="hsec"><div class="hh">더보기</div>
+    <div class="gchips" id="gchips"></div>
+    <div class="tgrid" id="tgrid"></div>
+    <div class="hsec">
       <div class="tiles">
         <button class="tile" id="colBtn" style="--tc:#E9A21A"><span class="tg">★</span><span class="tx"><b>복습</b><small id="tCol"></small></span><span class="chev">›</span></button>
         <button class="tile" id="recBtn" style="--tc:#3A9A5B"><span class="tg">暦</span><span class="tx"><b>달력·기록</b><small id="tRec"></small></span><span class="chev">›</span></button>
       </div>
     </div>
     <div class="hero" id="hgo"></div>
+    <div class="wk" id="week"></div>
   </section>
 
   <!-- 시트: 한 장이 화면 한 면 -->
@@ -462,7 +464,7 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-02.8";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-02.9";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -1105,13 +1107,13 @@ function render(){
     sh.innerHTML=SH&&!srcFor(SH.g,SH.m).length
       ?`<div class="empty"><div class="ja">この学年には ありません</div>${esc(GNAME(SH.g))} 한자만으로 된 ${esc(MNAME[SH.m])} 문제가 없어요. 다른 학년을 골라 보세요.</div>`
       :`<div class="empty"><div class="ja">シートを つくろう</div>「새 시트」를 누르면 문제가 나와요.</div>`;
-    $("#tools").innerHTML=`<button class="tb" id="homeBtn" aria-label="홈으로">‹ 홈</button>`;return;
+    $("#tools").innerHTML=HOMEB;return;
   }
   document.documentElement.style.setProperty("--g",`var(--g${SH.g})`);
   if(SH.loading){
     sh.className="page";sh.removeAttribute("style");
     sh.innerHTML=`<div class="loading"><div class="ja"><span class="pen" aria-hidden="true">✎</span> 例文を つくっています…</div>${SH.n}문제에 맞는 짧은 문장을 만드는 중이에요. 한 번 만든 문장은 저장돼서 다음부터는 바로 나와요.</div>`;
-    $("#tools").innerHTML=`<button class="tb" id="homeBtn" aria-label="홈으로">‹ 홈</button>`;return;
+    $("#tools").innerHTML=HOMEB;return;
   }
   renderTools();   // 도구 줄 높이를 먼저 알아야 쪽 높이를 정함
   layoutPage(sh);
@@ -1192,10 +1194,12 @@ function buildPage(sh,C){
   for(const cv of sh.querySelectorAll("canvas.ink"))setupCanvas(cv,+cv.dataset.i);
   return{C,bx,pages};
 }
+// 시트에서 홈으로: 눈에 잘 띄는 집 모양 버튼
+const HOMEB=`<button class="homeb" id="homeBtn" aria-label="홈으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.2 12 4l9 7.2"/><path d="M5.5 9.6V20h5v-5.5h3V20h5V9.6"/></svg><span>홈</span></button>`;
 function renderTools(){
   const t=$("#tools");
   const pager=PG.pages>1?`<span class="pager"><button class="tb" id="pgPrev" aria-label="앞 쪽"${PG.cur<=0?" disabled":""}>‹</button>${PG.cur+1} / ${PG.pages}쪽<button class="tb" id="pgNext" aria-label="다음 쪽"${PG.cur>=PG.pages-1?" disabled":""}>›</button></span>`:"";
-  const home=`<button class="tb" id="homeBtn" aria-label="홈으로">‹ 홈</button>`;
+  const home=HOMEB;
   if(SH.done){t.innerHTML=`${home}${pager}<button class="go" id="nextBtn">다음 시트</button>`;return}
   if(SH.rev){t.innerHTML=`${home}${pager}<span class="note">${SH.col?"맞힌 건 ★를 눌러 끄면 졸업":"다시 볼 것은 ☆ → ★"}</span><button class="go" id="finBtn">기록하기</button>`;return}
   t.innerHTML=`${home}${pager}
