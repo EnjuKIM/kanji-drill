@@ -78,6 +78,12 @@ button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .rbtn{border:1.5px solid color-mix(in srgb,#E9A21A 55%,var(--line));background:color-mix(in srgb,#E9A21A 10%,var(--paper));border-radius:10px;padding:6px 12px;min-height:44px;font-family:var(--f-head);font-size:14px}
 .rbtn small{color:var(--sub);margin-left:5px}
 .rbtn.fl{border-style:dashed}
+.hiro .rh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap} .hiro .rh b{font-family:var(--f-ja);font-weight:600;font-size:18px} .hiro .rh small{color:var(--sub);font-size:13px}
+.hiro .iflag{margin-left:auto;min-height:34px;font-size:12.5px}
+.isec{display:flex;flex-direction:column;gap:5px;border-top:1px dashed var(--faint);padding-top:8px}
+.ish{font-family:var(--f-head);font-weight:700;font-size:13.5px;color:var(--sub)} .ish .ja{font-family:var(--f-ja);font-weight:600;font-size:12.5px}
+.rbtn.ib{border-color:color-mix(in srgb,var(--g5) 45%,var(--line));background:color-mix(in srgb,var(--g5) 8%,var(--paper))}
+.rbtn.ib.all{border-style:dashed}
 .hlinks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hlink{border:1.5px solid var(--faint);background:var(--paper);border-radius:14px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px}
 .hlink b{font-family:var(--f-head);font-size:15.5px} .hlink small{font-size:12.5px;color:var(--sub)}
@@ -379,6 +385,7 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
         <button class="chip" id="glossBtn" aria-pressed="false">뜻 보기</button>
       </div>
     </div>
+    <div class="hcard hiro" id="hiro"></div>
     <div class="hcard hrev" id="hrev"></div>
     <div class="hlinks">
       <button class="hlink" id="recBtn"><b>달력·기록</b><small>공부한 날 · 학년별 진도 · 지난 시트</small></button>
@@ -403,7 +410,7 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-02.3";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-02.4";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -421,7 +428,7 @@ function toast(t){let el=$(".toast");if(!el){el=document.createElement("div");el
 const UI=Object.assign({g:3,m:"y",n:10,gl:{y:false,k:true},sent:true},LS("kd_ui")||{});
 let SENT=LS("kd_sent")||{};          // SENT[word]="{森|もり}の[[場所]]。"
 let P=LS("kd_prog")||{y:{},k:{}};   // P[m][word]=[ok,ng,streak,hot,day]
-const MODES=["y","k","o","d","s","a","j"], MNAME={y:"読み取り",k:"書き取り",o:"送りがな",d:"読み分け",s:"書き順",a:"反対語",j:"四字熟語"};
+const MODES=["y","k","o","d","s","a","j","i"], MNAME={y:"読み取り",k:"書き取り",o:"送りがな",d:"読み分け",s:"書き順",a:"反対語",j:"四字熟語",i:"いろいろ"};
 const WMODES=["y","k","o"];          // 단어로 내는 유형(예문을 쓰는 유형)
 const GLM=["y","k","o","a","j"];     // 뜻 보기를 쓰는 유형
 for(const m of MODES)P[m]=P[m]||{};
@@ -681,6 +688,9 @@ const saveP=()=>{LSset("kd_prog",P);LSset("kd_hist",H)};
 let sheetT=null; const saveSheetSoon=()=>{clearTimeout(sheetT);sheetT=setTimeout(()=>LSset("kd_sheet",SH),400)};
 
 /* ---------- 데이터 ---------- */
+// いろいろ: 일본어 상습범 카드의 「いろいろ」 장 그대로 — [말, 읽기, 뜻, 특별(⚠/★)]
+const IRO=[{"k":"day","t":"날짜","ja":"日付","note":"일(日)은 1~10일, 14·20·24일이 특별해요. 1일은 ついたち, '하루'는 いちにち.","s":[{"t":"1~10일","n":"고유어 읽기 — 전부 외워야 해요","i":[["1日","ついたち","1일","*"],["2日","ふつか","2일","*"],["3日","みっか","3일","*"],["4日","よっか","4일","*"],["5日","いつか","5일","*"],["6日","むいか","6일","*"],["7日","なのか","7일","*"],["8日","ようか","8일","*"],["9日","ここのか","9일","*"],["10日","とおか","10일","*"]]},{"t":"11~31일","n":"숫자+にち, 단 14·20·24일은 특별","i":[["11日","じゅういちにち","11일",""],["12日","じゅうににち","12일",""],["13日","じゅうさんにち","13일",""],["14日","じゅうよっか","14일","*"],["15日","じゅうごにち","15일",""],["16日","じゅうろくにち","16일",""],["17日","じゅうしちにち","17일","*"],["18日","じゅうはちにち","18일",""],["19日","じゅうくにち","19일","*"],["20日","はつか","20일","*"],["21日","にじゅういちにち","21일",""],["22日","にじゅうににち","22일",""],["23日","にじゅうさんにち","23일",""],["24日","にじゅうよっか","24일","*"],["25日","にじゅうごにち","25일",""],["26日","にじゅうろくにち","26일",""],["27日","にじゅうしちにち","27일","*"],["28日","にじゅうはちにち","28일",""],["29日","にじゅうくにち","29일","*"],["30日","さんじゅうにち","30일",""],["31日","さんじゅういちにち","31일",""],["何日","なんにち","며칠",""]]},{"t":"기간 '~일 동안'","n":"날짜 읽기와 같아요. 1일간만 いちにち","i":[["1日間","いちにちかん","하루 동안","*"],["2日間","ふつかかん","이틀 동안","*"],["3日間","みっかかん","사흘 동안","*"]]}],"sec":"num"},{"k":"month","t":"월","ja":"月","note":"4월 しがつ, 7월 しちがつ, 9월 くがつ — 여기만 조심.","s":[{"t":"○월","n":"","i":[["1月","いちがつ","1월",""],["2月","にがつ","2월",""],["3月","さんがつ","3월",""],["4月","しがつ","4월","*"],["5月","ごがつ","5월",""],["6月","ろくがつ","6월",""],["7月","しちがつ","7월","*"],["8月","はちがつ","8월",""],["9月","くがつ","9월","*"],["10月","じゅうがつ","10월",""],["11月","じゅういちがつ","11월",""],["12月","じゅうにがつ","12월",""],["何月","なんがつ","몇 월",""]]},{"t":"○개월 (기간)","n":"か月·ヶ月 — 1·6·8·10은 촉음","i":[["1か月","いっかげつ","1개월","*"],["2か月","にかげつ","2개월",""],["3か月","さんかげつ","3개월",""],["6か月","ろっかげつ","6개월","*"],["8か月","はっかげつ","8개월","*"],["10か月","じゅっかげつ","10개월","*"],["何か月","なんかげつ","몇 개월",""]]}],"sec":"num"},{"k":"week","t":"요일","ja":"曜日","note":"日曜日는 にちようび. 줄여서 月·火…만 쓰기도 해요.","s":[{"t":"요일","n":"","i":[["月曜日","げつようび","월요일",""],["火曜日","かようび","화요일",""],["水曜日","すいようび","수요일",""],["木曜日","もくようび","목요일",""],["金曜日","きんようび","금요일",""],["土曜日","どようび","토요일",""],["日曜日","にちようび","일요일",""],["何曜日","なんようび","무슨 요일",""]]},{"t":"함께 외우기","n":"","i":[["週末","しゅうまつ","주말",""],["平日","へいじつ","평일",""],["祝日","しゅくじつ","공휴일",""]]}],"sec":"num"},{"k":"time","t":"때 표현","ja":"時の言葉","note":"今日·明日·昨日처럼 한자대로 안 읽는 말이 많아요.","s":[{"t":"날","n":"","i":[["一昨日","おととい","그저께","*"],["昨日","きのう","어제","*"],["今日","きょう","오늘","*"],["明日","あした・あす","내일","*"],["明後日","あさって","모레","*"],["毎日","まいにち","매일",""]]},{"t":"아침·저녁","n":"","i":[["今朝","けさ","오늘 아침","*"],["今晩","こんばん","오늘 밤",""],["今夜","こんや","오늘 밤",""],["昨夜","ゆうべ・さくや","어젯밤","*"],["毎朝","まいあさ","매일 아침",""]]},{"t":"주","n":"","i":[["先週","せんしゅう","지난주",""],["今週","こんしゅう","이번 주",""],["来週","らいしゅう","다음 주",""],["再来週","さらいしゅう","다다음 주",""]]},{"t":"달","n":"","i":[["先月","せんげつ","지난달",""],["今月","こんげつ","이번 달",""],["来月","らいげつ","다음 달",""],["再来月","さらいげつ","다다음 달",""]]},{"t":"해","n":"","i":[["一昨年","おととし","재작년","*"],["去年","きょねん","작년",""],["今年","ことし","올해","*"],["来年","らいねん","내년",""],["再来年","さらいねん","내후년",""],["毎年","まいとし・まいねん","매년",""]]}],"sec":"num"},{"k":"clock","t":"시각","ja":"時・分","note":"4시 よじ, 7시 しちじ, 9시 くじ. 분(分)은 ふん/ぷん이 바뀌어요.","s":[{"t":"○시","n":"","i":[["1時","いちじ","1시",""],["2時","にじ","2시",""],["3時","さんじ","3시",""],["4時","よじ","4시","*"],["5時","ごじ","5시",""],["6時","ろくじ","6시",""],["7時","しちじ","7시","*"],["8時","はちじ","8시",""],["9時","くじ","9시","*"],["10時","じゅうじ","10시",""],["11時","じゅういちじ","11시",""],["12時","じゅうにじ","12시",""],["何時","なんじ","몇 시",""],["半","はん","반 (30분)",""],["午前","ごぜん","오전",""],["午後","ごご","오후",""]]},{"t":"○분","n":"1·3·4·6·8·10분은 ぷん","i":[["1分","いっぷん","1분","*"],["2分","にふん","2분",""],["3分","さんぷん","3분","*"],["4分","よんぷん","4분","*"],["5分","ごふん","5분",""],["6分","ろっぷん","6분","*"],["7分","ななふん","7분",""],["8分","はっぷん・はちふん","8분","*"],["9分","きゅうふん","9분",""],["10分","じゅっぷん・じっぷん","10분","*"],["15分","じゅうごふん","15분",""],["20分","にじゅっぷん","20분","*"],["30分","さんじゅっぷん","30분","*"],["何分","なんぷん","몇 분","*"]]}],"sec":"num"},{"k":"num","t":"숫자","ja":"数","note":"4·7·9는 두 가지, 300·600·800·3000·8000이 특별해요.","s":[{"t":"0~10","n":"","i":[["0","ゼロ・れい","0",""],["1","いち","1",""],["2","に","2",""],["3","さん","3",""],["4","よん・し","4","*"],["5","ご","5",""],["6","ろく","6",""],["7","なな・しち","7","*"],["8","はち","8",""],["9","きゅう・く","9","*"],["10","じゅう","10",""]]},{"t":"십 단위","n":"","i":[["14","じゅうよん","14",""],["17","じゅうなな","17",""],["19","じゅうきゅう","19",""],["40","よんじゅう","40","*"],["70","ななじゅう","70","*"],["90","きゅうじゅう","90","*"]]},{"t":"백 단위","n":"300·600·800은 소리가 바뀌어요","i":[["100","ひゃく","100",""],["200","にひゃく","200",""],["300","さんびゃく","300","*"],["400","よんひゃく","400",""],["600","ろっぴゃく","600","*"],["800","はっぴゃく","800","*"],["900","きゅうひゃく","900",""],["何百","なんびゃく","몇백","*"]]},{"t":"천 단위","n":"","i":[["1000","せん","1,000",""],["2000","にせん","2,000",""],["3000","さんぜん","3,000","*"],["4000","よんせん","4,000",""],["8000","はっせん","8,000","*"]]},{"t":"만·억","n":"","i":[["1万","いちまん","1만",""],["10万","じゅうまん","10만",""],["100万","ひゃくまん","100만",""],["1000万","いっせんまん","1,000만","*"],["1億","いちおく","1억",""]]}],"sec":"num"},{"k":"tsu","t":"개수 (つ)","ja":"〜つ","note":"물건 개수를 셀 때. 10개는 とお, 11개부터는 じゅういち…","s":[{"t":"1~10개","n":"","i":[["1つ","ひとつ","1개","*"],["2つ","ふたつ","2개","*"],["3つ","みっつ","3개","*"],["4つ","よっつ","4개","*"],["5つ","いつつ","5개","*"],["6つ","むっつ","6개","*"],["7つ","ななつ","7개","*"],["8つ","やっつ","8개","*"],["9つ","ここのつ","9개","*"],["10","とお","10개","*"],["いくつ","いくつ","몇 개",""]]}],"sec":"num"},{"k":"nin","t":"사람 수","ja":"〜人","note":"1명 ひとり, 2명 ふたり, 4명 よにん이 특별해요.","s":[{"t":"○명","n":"","i":[["1人","ひとり","1명, 혼자","*"],["2人","ふたり","2명, 둘이","*"],["3人","さんにん","3명",""],["4人","よにん","4명","*"],["5人","ごにん","5명",""],["6人","ろくにん","6명",""],["7人","しちにん・ななにん","7명","*"],["8人","はちにん","8명",""],["9人","きゅうにん・くにん","9명","*"],["10人","じゅうにん","10명",""],["何人","なんにん","몇 명",""],["大人","おとな","어른","*"]]}],"sec":"num"},{"k":"count","t":"세는 말","ja":"助数詞","note":"1·3·6·8·10과 何(몇)에서 소리가 바뀌어요.","s":[{"t":"本 — 길쭉한 것","n":"병·연필·우산·나무","i":[["1本","いっぽん","1자루, 1병","*"],["2本","にほん","2자루",""],["3本","さんぼん","3자루","*"],["6本","ろっぽん","6자루","*"],["8本","はっぽん","8자루","*"],["10本","じゅっぽん","10자루","*"],["何本","なんぼん","몇 자루","*"]]},{"t":"匹 — 작은 동물","n":"고양이·개·물고기·벌레","i":[["1匹","いっぴき","1마리","*"],["2匹","にひき","2마리",""],["3匹","さんびき","3마리","*"],["6匹","ろっぴき","6마리","*"],["8匹","はっぴき","8마리","*"],["10匹","じゅっぴき","10마리","*"],["何匹","なんびき","몇 마리","*"]]},{"t":"杯 — 잔·그릇","n":"커피·밥·라면","i":[["1杯","いっぱい","1잔","*"],["2杯","にはい","2잔",""],["3杯","さんばい","3잔","*"],["6杯","ろっぱい","6잔","*"],["8杯","はっぱい","8잔","*"],["10杯","じゅっぱい","10잔","*"],["何杯","なんばい","몇 잔","*"]]},{"t":"階 — 층","n":"3층·몇 층은 がい","i":[["1階","いっかい","1층","*"],["2階","にかい","2층",""],["3階","さんがい","3층","*"],["6階","ろっかい","6층","*"],["8階","はっかい","8층","*"],["10階","じゅっかい","10층","*"],["何階","なんがい","몇 층","*"]]},{"t":"回 — 번(횟수)","n":"","i":[["1回","いっかい","1번","*"],["2回","にかい","2번",""],["3回","さんかい","3번",""],["6回","ろっかい","6번","*"],["何回","なんかい","몇 번",""]]},{"t":"個 — 작은 물건","n":"사과·달걀·지우개","i":[["1個","いっこ","1개","*"],["2個","にこ","2개",""],["3個","さんこ","3개",""],["6個","ろっこ","6개","*"],["8個","はっこ","8개","*"],["10個","じゅっこ","10개","*"]]},{"t":"冊 — 책·공책","n":"","i":[["1冊","いっさつ","1권","*"],["2冊","にさつ","2권",""],["3冊","さんさつ","3권",""],["8冊","はっさつ","8권","*"],["10冊","じゅっさつ","10권","*"]]},{"t":"枚 — 얇고 평평한 것","n":"종이·티셔츠·접시 — 바뀌지 않아요","i":[["1枚","いちまい","1장",""],["2枚","にまい","2장",""],["3枚","さんまい","3장",""]]},{"t":"歳 — 나이","n":"20살은 はたち","i":[["1歳","いっさい","1살","*"],["8歳","はっさい","8살","*"],["10歳","じゅっさい","10살","*"],["20歳","はたち","20살","*"],["何歳","なんさい","몇 살",""]]},{"t":"足 — 켤레","n":"신발·양말","i":[["1足","いっそく","1켤레","*"],["3足","さんぞく","3켤레","*"],["8足","はっそく","8켤레","*"]]},{"t":"軒 — 집·가게","n":"","i":[["1軒","いっけん","1채","*"],["3軒","さんげん","3채","*"]]},{"t":"年 — ○년(동안)","n":"4년 よねん","i":[["4年","よねん","4년","*"],["7年","しちねん・ななねん","7년","*"],["9年","きゅうねん","9년",""]]},{"t":"週間 — ○주일","n":"","i":[["1週間","いっしゅうかん","1주일","*"],["2週間","にしゅうかん","2주일",""]]},{"t":"円 — 엔(돈)","n":"4엔 よえん","i":[["4円","よえん","4엔","*"]]}],"sec":"num"},{"k":"jk_people","t":"사람·가족","ja":"人","note":"한 글자씩 읽으면 틀리는 사람 말이에요.","s":[{"t":"사람·가족","n":"","i":[["大人","おとな","어른","*"],["一人","ひとり","한 사람, 혼자","*"],["二人","ふたり","두 사람","*"],["母さん","かあさん","엄마","*"],["父さん","とうさん","아빠","*"],["兄さん","にいさん","형, 오빠","*"],["姉さん","ねえさん","누나, 언니","*"],["息子","むすこ","아들","*"],["叔父・伯父","おじ","삼촌, 큰·작은아버지, 외삼촌","*"],["叔母・伯母","おば","고모, 이모","*"],["友達","ともだち","친구","*"],["迷子","まいご","미아","*"],["お巡りさん","おまわりさん","순경 아저씨","*"],["博士","はかせ","박사","*"],["素人","しろうと","아마추어, 초보","*"],["玄人","くろうと","전문가, 숙련자","*"],["仲人","なこうど","중매인",""],["乳母","うば","유모",""],["乙女","おとめ","소녀, 처녀",""],["早乙女","さおとめ","모내기하는 처녀",""],["若人","わこうど","젊은이",""],["海女・海士","あま","해녀, 해남",""],["稚児","ちご","어린아이, 동자",""],["猛者","もさ","강자, 실력자",""],["居士","こじ","거사(불교 법명)",""]]}],"sec":"juku"},{"k":"jk_time","t":"날·계절·날씨","ja":"時と天気","note":"날짜·달 이름과 날씨 말이에요.","s":[{"t":"날·달","n":"","i":[["今日","きょう","오늘","*"],["明日","あす","내일 (あした의 격식체)","*"],["昨日","きのう","어제","*"],["今朝","けさ","오늘 아침","*"],["今年","ことし","올해","*"],["一日","ついたち","1일","*"],["二日","ふつか","2일","*"],["二十日","はつか","20일","*"],["二十・二十歳","はたち","스무 살","*"],["七夕","たなばた","칠석 (7월 7일)","*"],["弥生","やよい","음력 3월",""],["五月","さつき","음력 5월",""],["師走","しわす・しはす","음력 12월, 연말",""]]},{"t":"날씨·자연","n":"","i":[["梅雨","つゆ","장마","*"],["風邪","かぜ","감기","*"],["吹雪","ふぶき","눈보라","*"],["雪崩","なだれ","눈사태","*"],["日和","ひより","날씨, ~하기 좋은 날","*"],["紅葉","もみじ","단풍","*"],["五月雨","さみだれ","장맛비",""],["時雨","しぐれ","늦가을 소나기",""],["息吹","いぶき","숨결, 기운","*"],["海原","うなばら","넓은 바다","*"],["清水","しみず","맑은 샘물",""]]}],"sec":"juku"},{"k":"jk_life","t":"생활·물건","ja":"暮らし","note":"집·옷·가게·돈에 관한 말이에요.","s":[{"t":"집·물건","n":"","i":[["部屋","へや","방","*"],["時計","とけい","시계","*"],["眼鏡","めがね","안경","*"],["土産","みやげ","기념품, 선물","*"],["果物","くだもの","과일","*"],["小豆","あずき","팥","*"],["芝生","しばふ","잔디밭","*"],["砂利","じゃり","자갈","*"],["尻尾","しっぽ","꼬리","*"],["母屋・母家","おもや","본채",""],["蚊帳","かや","모기장",""],["築山","つきやま","정원의 인공 언덕",""]]},{"t":"옷","n":"","i":[["浴衣","ゆかた","유카타","*"],["木綿","もめん","무명, 면","*"],["草履","ぞうり","조리 (일본 짚신)","*"],["足袋","たび","일본식 버선",""]]},{"t":"가게·돈·글자","n":"","i":[["八百屋","やおや","채소 가게","*"],["老舗","しにせ","노포, 오래된 가게","*"],["為替","かわせ","환, 환율","*"],["仮名","かな","가나 (일본 글자)","*"],["最寄り","もより","가장 가까움 (最寄り駅)","*"],["田舎","いなか","시골","*"],["河原・川原","かわら","강가 모래밭","*"],["河岸","かし","강가 어시장",""],["波止場","はとば","부두",""],["硫黄","いおう","유황","*"]]},{"t":"전통·문화","n":"","i":[["相撲","すもう","스모","*"],["竹刀","しない","죽도",""],["太刀","たち","큰 칼",""],["三味線","しゃみせん","샤미센",""],["数珠","じゅず","염주",""],["神楽","かぐら","신을 위한 춤",""],["お神酒","おみき","신에게 바치는 술",""],["祝詞","のりと","축문 (신사)",""],["読経","どきょう","독경",""],["山車","だし","축제 수레",""],["寄席","よせ","만담 공연장",""],["桟敷","さじき","관람석",""],["数寄屋・数奇屋","すきや","다실 풍 건물",""],["大和","やまと","야마토 (옛 일본)",""],["鍛冶","かじ","대장일, 대장장이",""],["伝馬船","てんません","거룻배",""],["投網","とあみ","투망",""],["雑魚","ざこ","잡어, 피라미",""],["早苗","さなえ","볏모",""],["野良","のら","들판, 떠돌이 (野良猫)","*"]]}],"sec":"juku"},{"k":"jk_state","t":"모습·마음·동사","ja":"様子","note":"성질·느낌을 나타내는 말과 동사예요.","s":[{"t":"모습·성질","n":"","i":[["上手","じょうず","잘함, 능숙함","*"],["下手","へた","서투름","*"],["真面目","まじめ","성실함, 진지함","*"],["真っ赤","まっか","새빨감","*"],["真っ青","まっさお","새파람","*"],["白髪","しらが","흰머리","*"],["笑顔","えがお","웃는 얼굴","*"],["景色","けしき","경치","*"],["凸凹","でこぼこ","울퉁불퉁","*"],["十重二十重","とえはたえ","겹겹이",""]]},{"t":"마음·느낌","n":"","i":[["心地","ここち","기분, 느낌","*"],["名残","なごり","자취, 여운, 아쉬움","*"],["浮気","うわき","바람기, 바람피움","*"],["意気地","いくじ","패기 (意気地なし 겁쟁이)","*"],["固唾","かたず","마른침 (固唾をのむ)","*"],["行方","ゆくえ","행방","*"],["八百長","やおちょう","승부 조작","*"]]},{"t":"동사","n":"","i":[["手伝う","てつだう","돕다","*"],["差し支える","さしつかえる","지장이 있다","*"],["立ち退く","たちのく","물러나다, 퇴거하다","*"],["浮つく","うわつく","들뜨다",""]]}],"sec":"juku"},{"k":"ratio","t":"비율·배","ja":"割合","note":"割(할)·分(푼)·倍는 소리가 거의 바뀌지 않아요. 1.5처럼 소수점은 주의.","s":[{"t":"割 — 10%","n":"","i":[["1割","いちわり","10%",""],["3割","さんわり","30%",""],["4割","よんわり","40%","*"],["7割","ななわり","70%","*"],["9割","きゅうわり","90%","*"],["2割引き","にわりびき","20% 할인",""],["3割5分","さんわりごぶ","35%","*"],["半額","はんがく","반값",""]]},{"t":"倍","n":"","i":[["2倍","にばい","2배",""],["3倍","さんばい","3배",""],["10倍","じゅうばい","10배",""],["何倍","なんばい","몇 배",""]]},{"t":"パーセント","n":"","i":[["50%","ごじゅっパーセント","50%","*"],["100%","ひゃくパーセント","100%",""],["0.1%","れいてんいちパーセント","0.1%","*"]]}],"sec":"unit"},{"k":"frac","t":"분수·소수","ja":"分数・小数","note":"분수는 '아래 수 → 分の → 위 수' 순서로 읽어요.","s":[{"t":"분수","n":"","i":[["2分の1","にぶんのいち","1/2","*"],["3分の1","さんぶんのいち","1/3","*"],["3分の2","さんぶんのに","2/3","*"],["4分の3","よんぶんのさん","3/4","*"],["半分","はんぶん","절반",""]]},{"t":"소수·음수","n":"","i":[["0.5","れいてんご","0.5","*"],["1.5","いってんご","1.5","*"],["3.14","さんてんいちよん","3.14",""],["6.5","ろくてんご","6.5",""],["8.5","はってんご","8.5","*"],["10.5","じゅってんご","10.5","*"],["−5","マイナスご","−5",""],["零下5度","れいかごど","영하 5도","*"]]}],"sec":"unit"},{"k":"unit","t":"단위·기호","ja":"単位・記号","note":"뉴스·광고에 자주 보이는 기호예요.","s":[{"t":"길이·무게·부피","n":"","i":[["㎞","キロ(メートル)","킬로미터",""],["m","メートル","미터",""],["㎝","センチ(メートル)","센티미터",""],["㎜","ミリ(メートル)","밀리미터",""],["㎏","キロ(グラム)","킬로그램",""],["g","グラム","그램",""],["ℓ","リットル","리터",""],["㎖","ミリリットル","밀리리터",""],["㎡","へいほうメートル","제곱미터","*"]]},{"t":"온도·넓이(집)","n":"","i":[["℃","ど","도 (섭씨)","*"],["6畳","ろくじょう","다다미 6장 넓이의 방","*"],["坪","つぼ","평 (약 3.3㎡)","*"]]},{"t":"돈·기호","n":"","i":[["¥","えん","엔","*"],["$","ドル","달러",""],["€","ユーロ","유로",""],["〒","ゆうびんきごう","우편 기호","*"],["※","こめじるし","당구장 표시 (※)","*"],["〜","から","~부터 ~까지 (10時〜12時)","*"]]}],"sec":"unit"}]
+;
 function segment(w,r){
   const runs=[];
   for(const ch of w){const k=isK(ch);const last=runs[runs.length-1];if(last&&last.k===k)last.t+=ch;else runs.push({k,t:ch})}
@@ -728,9 +738,29 @@ function buildPools(){
   }
 }
 const srcFor=(g,m)=>(m==="o"?POOLO:m==="d"?DPOOL:m==="s"?SPOOL:m==="a"?APOOL:m==="j"?JPOOL:POOL)[g]||[];
+/* ---------- いろいろ: 학년과 상관없이 묶음(날짜·세는 말·熟字訓…)별로 ---------- */
+const ISECS=[{k:"num",t:"숫자·날짜",ja:"数・日付"},{k:"juku",t:"특수 읽기",ja:"熟字訓"},{k:"unit",t:"비율·단위",ja:"割合・単位"}];
+const IBY={},IGRP={};
+IRO.forEach(g=>{IGRP[g.k]=g;g.s.forEach((sec,si)=>sec.i.forEach((x,ii)=>{const id=`${g.k}${si}_${ii}`;
+  IBY[id]={id,key:id,c:id,g:0,w:x[0],r:x[1],ko:x[2]||"",f:!!x[3],grp:g.k,st:sec.t}}))});
+const iroName=c=>{if(!c)return "";if(c.startsWith("sec:")){const s=ISECS.find(x=>"sec:"+x.k===c);return s?s.t+" 전체":""}return (IGRP[c]||{}).t||""};
+function iroSrc(c){const all=Object.values(IBY).filter(x=>c.startsWith("sec:")?IGRP[x.grp].sec===c.slice(4):x.grp===c);
+  return UI.iflag?all.filter(x=>x.f):all}
+function newIroSheet(c){
+  if(!KAN)return false;
+  const src=iroSrc(c);if(!src.length){toast("이 묶음에 낼 문제가 없어요");return false}
+  const rank=it=>{const r=P.i[it.key];return r?1.2+r[0]-.6*r[1]+Math.random()*1.5:Math.random()};
+  const items=src.map(it=>({it,s:rank(it)})).sort((a,b)=>a.s-b.s).map(x=>x.it).slice(0,UI.n);
+  SH={id:Date.now(),lv:2,col:false,g:0,m:"i",ic:c,n:items.length,items:items.map(it=>it.id),stage:H.filter(h=>h.m==="i").length+1,t0:0,el:0,rev:false,done:false,marks:[],ink:{}};
+  undoStack=[];selIdx=-1;LSset("kd_sheet",SH);render();return true;
+}
+// 한 장 끝난 뒤 「다음 시트」: 같은 종류로 한 장 더
+const againSheet=()=>SH.col?newSheet(true,null,SH.m):SH.m==="i"?newIroSheet(SH.ic):newSheet();
+const sheetName=s=>s.col?"★ 복습":s.m==="i"?iroName(s.ic):GNAME(s.g);
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 // 시트에 저장되는 문제 문자열 → 문제 정보
 function R(raw,m){
+  if(m==="i"){const x=IBY[raw];return x?{key:x.id,c:x.id,g:0,x,ws:[{w:x.w,r:x.r,ko:x.ko}]}:null}
   if(m==="d"){const [c,w1,w2]=String(raw).split("|");if(!BY[c]||!WORD[w1]||!WORD[w2])return null;return{key:c,c,g:BY[c].g,ws:[WORD[w1],WORD[w2]]}}
   if(m==="s"){const [c,j]=String(raw).split("|");const k=BY[c];if(!k||!k.s.length)return null;return{key:c,c,g:k.g,ws:[],j:Math.min(+j||1,k.s.length),n:k.s.length}}
   if(m==="a"){const e=AIDX[raw];if(!e)return null;const rev=raw!==e.key;const a=rev?e.b:e.a,b=rev?e.a:e.b;return{key:e.key,c:e.key,g:e.g,a,b,ws:[a,b]}}
@@ -768,20 +798,22 @@ function colItem(m,key){
   if(m==="s"){const k=BY[key];return k&&k.s.length>=3?{key,c:key,g:k.g}:null}
   if(m==="a")return AMAP[key]||null;
   if(m==="j")return JMAP[key]||null;
+  if(m==="i")return IBY[key]||null;
   return null;
 }
-// fromCol: ★ 모음으로 복습 시트, keys: 그중 이 key들만(방금 시트에서 ★한 것)
-function newSheet(fromCol,keys){
+// fromCol: ★ 모음으로 복습 시트, keys: 그중 이 key들만(방금 시트에서 ★한 것), mode: 유형(없으면 홈에서 고른 것)
+function newSheet(fromCol,keys,mode){
   if(!KAN)return false;
+  const M=mode||UI.m,G=M==="i"?0:UI.g;
   let items;
   if(fromCol){
-    const src=(keys||Object.keys(COL[UI.m]||{})).map(k=>colItem(UI.m,k)).filter(Boolean);
+    const src=(keys||Object.keys(COL[M]||{})).map(k=>colItem(M,k)).filter(Boolean);
     if(!src.length){toast("이 유형에 모아둔 문제가 없어요");return false}
-    const rank=it=>{const r=P[UI.m][it.key];return r?1+r[0]-.6*r[1]+Math.random():Math.random()};
+    const rank=it=>{const r=P[M][it.key];return r?1+r[0]-.6*r[1]+Math.random():Math.random()};
     items=src.map(it=>({it,s:rank(it)})).sort((a,b)=>a.s-b.s).map(x=>x.it).slice(0,UI.n);
-  }else items=pick(UI.g,UI.m,UI.n);
-  const stage=H.filter(h=>h.g===UI.g&&h.m===UI.m).length+1;
-  SH={id:Date.now(),lv:2,col:!!fromCol,g:UI.g,m:UI.m,n:items.length,items:items.map(it=>rawOf(it,UI.m)),stage,t0:0,el:0,rev:false,done:false,marks:[],ink:{}};
+  }else items=pick(UI.g,M,UI.n);
+  const stage=H.filter(h=>h.g===G&&h.m===M).length+1;
+  SH={id:Date.now(),lv:2,col:!!fromCol,g:G,m:M,n:items.length,items:items.map(it=>rawOf(it,M)),stage,t0:0,el:0,rev:false,done:false,marks:[],ink:{}};
   undoStack=[];selIdx=-1;LSset("kd_sheet",SH);render();fillSent();
   return true;
 }
@@ -802,8 +834,14 @@ function renderHome(){
     w+=`<div class="wd${r?" on":""}${k===today()?" today":""}"><span class="wl">${"월화수목금토일"[i]}</span><span class="wn">${x.getDate()}</span>${r?`<span class="stamp">✓</span><span class="wc">${r.n}장</span>`:""}</div>`}
   $("#week").innerHTML=w;
   const desc=(g,m,n,col)=>`${col?"★ 복습":esc(GNAME(g))} · ${esc(MNAME[m])} · ${n}問`;
+  // いろいろ 카드: 묶음을 누르면 바로 시트
+  $("#hiro").innerHTML=`<div class="rh"><b>いろいろ</b><small>날짜·숫자·세는 말·熟字訓처럼 따로 외우는 읽기 · 누르면 바로 시트</small>
+      <button class="chip iflag" id="iflag" aria-pressed="${!!UI.iflag}">특별한 것만 (⚠·★)</button></div>
+    ${ISECS.map(s=>{const gs=IRO.filter(g=>g.sec===s.k);const cnt=c=>iroSrc(c).length;
+      return `<div class="isec"><div class="ish">${s.t} <span class="ja">${s.ja}</span></div><div class="rbtns">${gs.map(g=>`<button class="rbtn ib" data-iro="${g.k}">${esc(g.t)}<small>${cnt(g.k)}</small></button>`).join("")}
+        <button class="rbtn ib all" data-iro="sec:${s.k}">전체 섞기<small>${cnt("sec:"+s.k)}</small></button></div></div>`}).join("")}`;
   $("#hgo").innerHTML=!KAN?`<div class="empty">漢字を ひらいています…</div>`:inProg()
-    ?`<button class="gocard" id="goCont"><div><b>이어서 하기</b><small>${desc(SH.g,SH.m,SH.n,SH.col)}${SH.rev?" · 답 확인 중":""}</small></div><span class="arr">›</span></button>
+    ?`<button class="gocard" id="goCont"><div><b>이어서 하기</b><small>${esc(sheetName(SH))} · ${esc(MNAME[SH.m])} · ${SH.n}問${SH.rev?" · 답 확인 중":""}</small></div><span class="arr">›</span></button>
       <button class="gocard alt" id="goStart"><div><b>새로 시작</b><small>${desc(UI.g,UI.m,UI.n)}</small></div></button>`
     :`<button class="gocard" id="goStart"><div><b>${todayN?"한 장 더 하기":"오늘의 시트 시작"}</b><small>${desc(UI.g,UI.m,UI.n)}</small></div><span class="arr">›</span></button>`;
   const n=colN();
@@ -957,6 +995,7 @@ function rowParts(q,gl){
     return{cue:`<svg class="ks" viewBox="0 0 109 109" aria-label="${esc(q.c)}">${k.s.map((d,i)=>i===q.j-1?"":`<path class="sk" d="${esc(d)}"/>`).join("")}<path class="st" d="${esc(k.s[q.j-1])}"/></svg>`,
       notes:`<span class="dw"><span class="lb2">赤は</span>${az(q.j,2)}<span class="lb2">画目</span></span><span class="dw"><span class="lb2">全部で</span>${az(q.n,2)}<span class="lb2">画</span></span>`}}
   if(m==="a")return{cue:`${rubyW(q.a)}<span class="vs">⇔</span>`,gl:gl?`${q.a.ko} ↔ ${q.b.ko}`:"",notes:boxes(q.b,true)};
+  if(m==="i"){const x=q.x;return{cue:`<span class="ul">${esc(x.w)}</span>`,gl:x.ko,notes:az(esc(x.r),[...x.r.replace(/[()（）]/g,"")].length)}}
   return{cue:`<span class="jm">${esc(q.e.ko)}</span>`,notes:qJ(q)};
 }
 function fmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")}
@@ -984,9 +1023,10 @@ const INSTR={
   d:`<span class="ul">　　</span>の読み方を書きましょう。<small>同じ漢字でも読み方が違います</small>`,
   s:`<span class="red">赤い画</span>は何画目ですか。全部で何画ですか。`,
   a:`反対の意味の言葉を<span class="sq"></span>に書きましょう。`,
-  j:`<span class="sq"></span>に漢字を書いて、四字熟語を完成させましょう。`};
+  j:`<span class="sq"></span>に漢字を書いて、四字熟語を完成させましょう。`,
+  i:`<span class="ul">　　</span>の読み方を書きましょう。`};
 // 왼쪽 문제 칸 폭(코넬 세로줄 위치): 예문이 들어가면 넓게, 한 글자·그림이면 좁게
-function cueW(hasSent){return {y:hasSent?50:36,k:hasSent?50:40,o:hasSent?46:36,d:20,s:22,a:38,j:42}[SH.m]}
+function cueW(hasSent){return {y:hasSent?50:36,k:hasSent?50:40,o:hasSent?46:36,d:20,s:22,a:38,j:42,i:38}[SH.m]}
 function render(){
   renderTabs();
   if(!drillOn()){renderHome();return}   // 홈에 있을 때는 시트를 그리지 않음
@@ -1052,7 +1092,7 @@ function buildPage(sh,C){
   sh.style.setProperty("--ph",H+"px");sh.style.setProperty("--cols",C);sh.style.setProperty("--rpc",rpc);sh.style.setProperty("--cue",cueW(hasSent)+"%");
   sh.innerHTML=`<div class="ptitle"><span class="stage"><small>ステージ</small><b>${SH.stage}</b></span>
       <span class="instr">${INSTR[SH.m]}</span>
-      <span class="pmeta">${SH.col?"★ 모아둔 문제":esc(GNAME(SH.g))} ·${esc(MNAME[SH.m])} · ${SH.n}問${pages>1?` · ${cur+1}/${pages}쪽`:""}</span></div>
+      <span class="pmeta">${esc(sheetName(SH))} ·${esc(MNAME[SH.m])} · ${SH.n}問${pages>1?` · ${cur+1}/${pages}쪽`:""}</span></div>
     <div class="cols">${colsHtml.join("")}</div>
     <div class="sum">
       <div class="fbox"><span class="jl">学習日</span><span class="day">${d.getMonth()+1}月${d.getDate()}日</span></div>
@@ -1111,7 +1151,8 @@ function renderTip(){
     d:`같은 한자라도 낱말마다 읽는 법이 달라요. 한쪽은 音読み, 한쪽은 訓読み.`,
     s:`빨간 획이 몇 번째 획인지, 모두 몇 획인지 숫자로 써요.`,
     a:`왼쪽 말과 뜻이 반대인 말을 네모 칸에 한자로 써요.`,
-    j:`왼쪽 뜻을 보고 빈 칸에 한자를 써서 四字熟語를 완성해요.`}[SH.m];
+    j:`왼쪽 뜻을 보고 빈 칸에 한자를 써서 四字熟語를 완성해요.`,
+    i:`밑줄 친 말의 읽는 법을 （　）의 왼쪽 반에 써요. 숫자·날짜·세는 말은 소리가 바뀌는 게 많아요.`}[SH.m];
   el.innerHTML=`<span class="pen2" aria-hidden="true">✎</span><span>${msg}</span>`;
 }
 function dataTip(){
@@ -1168,6 +1209,7 @@ function colInfo(m,k){
   if(WMODES.includes(m)){const w=WORD[k];if(w){ruby=rubyW(w);mean=w.ko;g=w.g}}
   else if(m==="d"||m==="s"){const c=BY[k];if(c){read=[...c.on,...c.kun.map(y=>y.replace(".",""))].slice(0,5).join("・")+(m==="s"?` · ${c.n}画`:"");mean=c.hun;g=c.g}}
   else if(m==="a"){const a=AMAP[k];if(a){plain=`${esc(a.a.w)}<span class="vs">⇔</span>${esc(a.b.w)}`;ruby=`${rubyW(a.a)}<span class="vs">⇔</span>${rubyW(a.b)}`;mean=`${a.a.ko} ↔ ${a.b.ko}`;g=a.g}}
+  else if(m==="i"){const x=IBY[k];if(x){ruby=`<ruby>${esc(x.w)}<rt>${esc(x.r)}</rt></ruby>`;read=x.r;mean=x.ko+" · "+(IGRP[x.grp]||{}).t}}
   else{const j=JMAP[k];if(j){ruby=[...j.w].map((ch,i)=>`<ruby>${esc(ch)}<rt>${esc(j.rs[i])}</rt></ruby>`).join("");mean=j.ko;g=j.g}}
   return{plain,ruby,read,mean,g};
 }
@@ -1327,13 +1369,15 @@ document.addEventListener("click",e=>{
     const sn=$("#starN");if(sn)sn.textContent=starN();
     toast(on?"모아뒀어요 · 「★ 모음」에서 볼 수 있어요":"모음에서 뺐어요");return}
   if(t.dataset.uncol){const v=t.dataset.uncol,m=v[0],k=v.slice(2);delete COL[m][k];saveCol();renderCol();if(SH&&SH.m===m&&SH.items.length)render();return}
-  if(t.dataset.colsheet){UI.m=t.dataset.colsheet;saveUI();$("#colOv").hidden=true;if(newSheet(true))showDrill();else renderHome();return}
+  if(t.dataset.colsheet){const m=t.dataset.colsheet;if(m!=="i"){UI.m=m;saveUI()}$("#colOv").hidden=true;if(newSheet(true,null,m))showDrill();else renderHome();return}
+  if(t.dataset.iro){if(newIroSheet(t.dataset.iro))showDrill();return}
+  if(t.id==="iflag"){UI.iflag=!UI.iflag;saveUI();renderHome();return}
   if(t.id==="homeBtn"){showHome();return}
   if(t.id==="goStart"){newSheet();showDrill();return}
   if(t.id==="goCont"){showDrill();return}
-  if(t.id==="dNext"){$("#doneOv").hidden=true;if(SH.col?newSheet(true):newSheet())showDrill();else showHome();return}
+  if(t.id==="dNext"){$("#doneOv").hidden=true;if(againSheet())showDrill();else showHome();return}
   if(t.id==="dStar"){const keys=SH.items.map(raw=>R(raw,SH.m)).filter(q=>q&&COL[SH.m][q.key]).map(q=>q.key);
-    UI.m=SH.m;$("#doneOv").hidden=true;if(newSheet(true,keys))showDrill();return}
+    if(SH.m!=="i")UI.m=SH.m;$("#doneOv").hidden=true;if(newSheet(true,keys,SH.m))showDrill();return}
   if(t.id==="dHome"){$("#doneOv").hidden=true;showHome();return}
   if(t.id==="flAll"){openFlash("all");return}
   if(t.dataset.flash){openFlash(t.dataset.flash);return}
@@ -1348,7 +1392,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.n){UI.n=+t.dataset.n;saveUI();renderTabs();renderHome();return}
   if(t.id==="glossBtn"){UI.gl[UI.m]=!UI.gl[UI.m];saveUI();renderTabs();return}
   if(t.id==="sentBtn"){UI.sent=!UI.sent;saveUI();renderTabs();return}
-  if(t.id==="nextBtn"){if(SH&&SH.col?newSheet(true):newSheet())window.scrollTo({top:0});else showHome();return}
+  if(t.id==="nextBtn"){if(SH&&againSheet())window.scrollTo({top:0});else showHome();return}
   if(t.dataset.t){tool=t.dataset.t;renderTools();return}
   if(t.id==="undoBtn"){const i=undoStack.pop();if(i!=null&&SH.ink[i]&&SH.ink[i].length){SH.ink[i].pop();redrawCol(i);saveSheetSoon()}return}
   if(t.id==="clrBtn"){if(!clearArm){clearArm=true;renderTools();setTimeout(()=>{if(clearArm){clearArm=false;renderTools()}},3000);return}clearArm=false;SH.ink={};undoStack=[];LSset("kd_sheet",SH);render();return}
