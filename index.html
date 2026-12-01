@@ -73,7 +73,24 @@ button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .hh{font-family:var(--f-head);font-weight:700;font-size:13.5px;color:var(--sub)}
 .pickb .tab{border-radius:10px;min-height:46px}
 .pickb{gap:10px} .ovb .pgo{margin:6px 0 0;width:100%;min-height:56px;font-size:18px}
-.hero{background:var(--g);color:var(--on-g);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--g),color-mix(in srgb,var(--g) 78%,#000));color:var(--on-g);border-radius:20px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 16px;box-shadow:0 14px 28px -20px color-mix(in srgb,var(--g) 80%,#000)}
+.hero::after{content:"漢";position:absolute;right:110px;bottom:-34px;font-family:var(--f-ja);font-weight:600;font-size:150px;line-height:1;opacity:.1;pointer-events:none}
+.hero .hbtns{grid-column:1/-1;position:relative;z-index:1}
+.htxt{min-width:0;position:relative;z-index:1}
+.ring{position:relative;z-index:1;width:86px;height:86px;border:0;border-radius:50%;padding:0;background:conic-gradient(var(--on-g) calc(var(--p)*1%),color-mix(in srgb,var(--on-g) 25%,transparent) 0);display:grid;place-items:center;color:inherit}
+.ring .ri{width:68px;height:68px;border-radius:50%;background:color-mix(in srgb,var(--g) 88%,#000);display:flex;align-items:baseline;justify-content:center;padding-top:20px;font-family:var(--f-head)}
+.ring .ri b{font-size:24px;line-height:1} .ring .ri small{font-size:12px;opacity:.85}
+.tt{position:relative;border:1.5px solid color-mix(in srgb,var(--tc) 22%,var(--faint));background:var(--paper);border-radius:18px;padding:14px 14px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;min-height:128px;box-shadow:0 1px 0 var(--faint),0 10px 20px -16px color-mix(in srgb,var(--tc) 70%,transparent);transition:transform .12s}
+.tt:active,.tile:active{transform:scale(.97)}
+.tt .tg,.tile .tg{width:44px;height:44px;border-radius:13px;background:color-mix(in srgb,var(--tc) 15%,var(--paper));color:var(--tc);font-family:var(--f-ja);font-weight:600;font-size:25px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
+.tt .tg{margin-bottom:8px}
+.tt .tn{font-family:var(--f-ja);font-weight:600;font-size:18px;line-height:1.25;color:var(--ink)}
+.tt .tk{font-size:12px;color:var(--sub);line-height:1.3}
+.tt .tp{width:100%;height:6px;border-radius:3px;background:color-mix(in srgb,var(--tc) 12%,var(--faint));overflow:hidden;margin-top:auto;position:relative;top:4px}
+.tt .tp i{display:block;height:100%;border-radius:3px;background:var(--tc)}
+.tt .tpn{font-size:11px;color:var(--sub);margin-top:6px;font-variant-numeric:tabular-nums}
+.tt.cur{border-color:var(--tc);box-shadow:inset 0 0 0 1px var(--tc),0 10px 20px -14px color-mix(in srgb,var(--tc) 80%,transparent)}
+.tt.cur::after{content:"선택됨";position:absolute;top:12px;right:12px;font-size:10.5px;font-family:var(--f-head);color:var(--tc)}
 .hero .hl{font-family:var(--f-head);font-size:14px;opacity:.88}
 .hero .hsel{font-family:var(--f-head);font-size:19px;display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
 .hero .hsel b{font-size:23px}
@@ -85,7 +102,7 @@ button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .wd2{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--faint);display:inline-flex;align-items:center;justify-content:center;font-family:var(--f-head);font-size:12.5px;color:var(--sub);flex:none}
 .wd2.on{background:var(--g);border-color:var(--g);color:var(--on-g);font-weight:700}
 .wd2.today{box-shadow:0 0 0 2px var(--paper),0 0 0 4px color-mix(in srgb,var(--g) 60%,transparent)}
-.wks{margin-left:auto;font-size:13px;color:var(--sub);white-space:nowrap}
+.wks{margin-left:auto;font-size:13px;color:var(--sub);white-space:nowrap} .wks b{font-family:var(--f-head);font-size:16px;color:var(--g)}
 .hsec{display:flex;flex-direction:column;gap:6px}
 .hh small{font-family:var(--f-ui);font-weight:400;font-size:12px;margin-left:6px}
 .gchips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -93,18 +110,13 @@ button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .gch[aria-pressed="true"]{background:var(--tc);border-color:var(--tc);color:var(--on-g);font-weight:700}
 .tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media (min-width:1000px){.tgrid{grid-template-columns:repeat(8,minmax(0,1fr))}}
-.tt{border:1.5px solid var(--faint);background:var(--paper);border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;min-height:96px}
-.tt .ja{font-family:var(--f-ja);font-weight:600;font-size:20px;line-height:1.3}
-.tt small{font-size:12px;color:var(--sub)}
-.tt.cur{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
-.tt.iro{border-style:dashed}
 .lnk{border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:14px;opacity:.9;padding:6px 0;align-self:flex-start}
 .hero .chg{border:1.5px solid currentColor;border-radius:999px;padding:3px 13px;text-decoration:none;font-size:13.5px;opacity:.95;align-self:center}
 .hbig{margin-top:8px;border:0;border-radius:14px;background:var(--paper);color:var(--g);font-family:var(--f-head);font-weight:700;font-size:21px;min-height:60px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tile{border:1.5px solid var(--faint);background:var(--paper);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;text-align:left;min-height:70px}
-.tile>span:last-child{display:flex;flex-direction:column}
-.tile .ti{font-size:22px;color:var(--g);line-height:1;width:28px;text-align:center}
+.tile{border:1.5px solid color-mix(in srgb,var(--tc) 22%,var(--faint));background:var(--paper);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;min-height:72px;box-shadow:0 1px 0 var(--faint),0 10px 20px -16px color-mix(in srgb,var(--tc) 70%,transparent);transition:transform .12s}
+.tile .chev{margin-left:auto;font-size:22px;color:var(--sub)}
+.tile .tx{display:flex;flex-direction:column;gap:1px}
 .tile b{font-family:var(--f-head);font-size:16.5px} .tile small{font-size:12.5px;color:var(--sub)}
 .cq{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px dashed var(--faint)}
 .hset{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -402,8 +414,8 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
     <div class="hsec"><div class="hh">문제 유형 <small>누르면 바로 시작해요</small></div><div class="tgrid" id="tgrid"></div></div>
     <div class="hsec"><div class="hh">더보기</div>
       <div class="tiles">
-        <button class="tile" id="colBtn"><span class="ti">★</span><span><b>복습</b><small id="tCol"></small></span></button>
-        <button class="tile" id="recBtn"><span class="ti">✓</span><span><b>달력·기록</b><small id="tRec"></small></span></button>
+        <button class="tile" id="colBtn" style="--tc:#E9A21A"><span class="tg">★</span><span class="tx"><b>복습</b><small id="tCol"></small></span><span class="chev">›</span></button>
+        <button class="tile" id="recBtn" style="--tc:#3A9A5B"><span class="tg">暦</span><span class="tx"><b>달력·기록</b><small id="tRec"></small></span><span class="chev">›</span></button>
       </div>
     </div>
   </section>
@@ -450,7 +462,7 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-02.6";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-02.7";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -873,24 +885,33 @@ function renderHome(){
   let w=`<span class="wkl">이번 주</span>`,wd=0,ws=0;
   for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const k=ymd(x),r=by[k];if(r){wd++;ws+=r.n}
     w+=`<span class="wd2${r?" on":""}${k===today()?" today":""}" title="${x.getMonth()+1}/${x.getDate()}${r?` · ${r.n}장`:""}">${r?"✓":"월화수목금토일"[i]}</span>`}
-  $("#week").innerHTML=w+`<span class="wks">${wd}일 · ${ws}장</span>`;
-  // 오늘의 시트: 시작하기 + 바꾸기
+  $("#week").innerHTML=w+`<span class="wks"><b>${wd}</b>/7일 · ${ws}장</span>`;
+  // 오늘의 시트: 시작하기 + 바꾸기 · 오른쪽에 오늘 목표 링
+  const goal=UI.goal||2,gp=Math.min(100,Math.round(100*todayN/goal));
+  const ring=`<button class="ring" id="goalBtn" style="--p:${gp}" aria-label="오늘 목표 ${goal}장 · 눌러서 바꾸기"><span class="ri"><b>${todayN}</b><small>/${goal}장</small></span></button>`;
   const sel=`<b>${esc(GNAME(UI.g))}</b> · ${esc(MNAME[UI.m])} · ${UI.n}問`;
   $("#hgo").innerHTML=!KAN?`<div class="hl">漢字を ひらいています…</div>`:inProg()
-    ?`<div class="hl">이어서 하기</div><div class="hsel"><b>${esc(sheetName(SH))}</b> · ${esc(MNAME[SH.m])} · ${SH.n}問${SH.rev?" · 답 확인 중":""}</div>
+    ?`<div class="htxt"><div class="hl">이어서 하기</div><div class="hsel"><b>${esc(sheetName(SH))}</b> · ${esc(MNAME[SH.m])} · ${SH.n}問${SH.rev?" · 답 확인 중":""}</div></div>${ring}
       <div class="hbtns"><button class="hbig" id="goCont">이어서 풀기 ›</button><button class="hchg" id="goStart">새 시트</button></div>`
-    :`<div class="hl">${todayN?"한 장 더":"오늘의 시트"}</div><div class="hsel">${sel}</div>
+    :`<div class="htxt"><div class="hl">${todayN>=goal?"오늘 목표 달성! 한 장 더?":todayN?"한 장 더":"오늘의 시트"}</div><div class="hsel">${sel}</div></div>${ring}
       <div class="hbtns"><button class="hbig" id="goStart">시작하기 ›</button><button class="hchg" id="pickBtn">바꾸기</button></div>`;
   // 학년 · 문제 유형 메뉴(보이게)
   $("#gchips").innerHTML=GR.map(x=>`<button class="gch" data-hg="${x.g}" style="--tc:var(--g${x.g})" aria-pressed="${UI.g===x.g}">${esc(x.n)}</button>`).join("");
-  const TK={y:"읽기",k:"쓰기",o:"한자+오쿠리가나",d:"음독·훈독 구분",s:"필순·획수",a:"반대말",j:"사자성어"};
-  $("#tgrid").innerHTML=["y","k","o","d","s","a","j"].map(m=>`<button class="tt${UI.m===m?" cur":""}" data-ht="${m}"><span class="ja">${MNAME[m]}</span><small>${TK[m]} · ${KAN?srcFor(UI.g,m).length:""}</small></button>`).join("")
-    +`<button class="tt iro" id="iroBtn"><span class="ja">いろいろ</span><small>날짜·숫자·熟字訓 · ${Object.keys(IBY).length}</small></button>`;
+  // 유형 카드: 고유 색 · 큰 한자 아이콘 · 이 학년에서 맞혀 본 만큼 진행 막대
+  const learned=m=>{let c=0;for(const k in P[m]){const r=P[m][k];if(r&&r[0]>0&&(m==="i"||recG(m,k)===UI.g))c++}return c};
+  const card=(m,tot,id)=>{const L=KAN?learned(m):0,pc=tot?Math.min(100,Math.round(100*L/tot)):0,T=TYPES[m];
+    return `<button class="tt${UI.m===m?" cur":""}" ${id?`id="${id}"`:`data-ht="${m}"`} style="--tc:${T.c}"><span class="tg">${T.g}</span>
+      <span class="tn">${MNAME[m]}</span><span class="tk">${T.k}</span>
+      <span class="tp"><i style="width:${pc}%"></i></span><span class="tpn">${L} / ${tot}</span></button>`};
+  $("#tgrid").innerHTML=["y","k","o","d","s","a","j"].map(m=>card(m,KAN?srcFor(UI.g,m).length:0)).join("")+card("i",Object.keys(IBY).length,"iroBtn");
   const n=colN();
   $("#tCol").textContent=n?`모아둔 ${n}개`:"☆을 누르면 모여요";
   const mo=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
-  $("#tRec").textContent=`이번 달 ${Object.keys(by).filter(k=>k.startsWith(mo)).length}일`;
+  $("#tRec").textContent=`이번 달 ${Object.keys(by).filter(k=>k.startsWith(mo)).length}일 공부`;
 }
+// 유형마다 고유 색과 아이콘 한자
+const TYPES={y:{g:"読",k:"읽기",c:"#2F7FD8"},k:{g:"書",k:"쓰기",c:"#E0662E"},o:{g:"送",k:"한자+오쿠리가나",c:"#8E5BD0"},d:{g:"分",k:"음독·훈독 구분",c:"#169C8A"},
+  s:{g:"順",k:"필순·획수",c:"#D6457A"},a:{g:"反",k:"반대말",c:"#5E8F25"},j:{g:"熟",k:"사자성어",c:"#B98512"},i:{g:"色",k:"날짜·숫자·熟字訓",c:"#5C6B8A"}};
 // いろいろ 창: 묶음을 누르면 바로 시트
 function renderIro(){
   $("#hiro").innerHTML=`<div class="rh"><small>날짜·숫자·세는 말·熟字訓처럼 따로 외우는 읽기예요. 묶음을 누르면 바로 시트가 나와요.</small>
@@ -1421,6 +1442,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.iro){$("#iroOv").hidden=true;if(newIroSheet(t.dataset.iro))showDrill();return}
   if(t.id==="iroBtn"){renderIro();$("#iroOv").hidden=false;return}
   if(t.dataset.hg){UI.g=+t.dataset.hg;saveUI();renderTabs();renderHome();return}
+  if(t.id==="goalBtn"){UI.goal=((UI.goal||2)%5)+1;saveUI();renderHome();toast(`오늘 목표: 하루 ${UI.goal}장`);return}
   if(t.dataset.ht){if(inProg()&&!confirm("풀던 시트가 있어요. 새 시트로 시작할까요?"))return;UI.m=t.dataset.ht;saveUI();newSheet();showDrill();return}
   if(t.id==="pickBtn"){renderTabs();$("#pickOv").hidden=false;return}
   if(t.id==="pickGo"){$("#pickOv").hidden=true;newSheet();showDrill();return}
