@@ -89,6 +89,7 @@ button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .tt .tp{width:100%;height:6px;border-radius:3px;background:color-mix(in srgb,var(--tc) 12%,var(--faint));overflow:hidden;margin-top:auto;position:relative;top:4px}
 .tt .tp i{display:block;height:100%;border-radius:3px;background:var(--tc)}
 .tt .tpn{font-size:11px;color:var(--sub);margin-top:6px;font-variant-numeric:tabular-nums}
+#iroBtn{grid-column:span 2}
 .tt.cur{border-color:var(--tc);box-shadow:inset 0 0 0 1px var(--tc),0 10px 20px -14px color-mix(in srgb,var(--tc) 80%,transparent)}
 .tt.cur::after{content:"선택됨";position:absolute;top:12px;right:12px;font-size:10.5px;font-family:var(--f-head);color:var(--tc)}
 .hero .hl{font-family:var(--f-head);font-size:14px;opacity:.88}
@@ -214,7 +215,7 @@ h1{margin:0;font-family:var(--f-head);font-weight:700;font-size:22px;line-height
 .instr .ul{display:inline-block;min-width:2em}
 .gl{display:block;font-family:var(--f-ui);font-weight:400;font-size:12px;line-height:1.35;color:var(--sub)}
 .vs{margin-left:.4em;color:var(--sub);font-weight:400}
-.big{font-family:var(--f-ja);font-weight:600;font-size:calc(var(--rh) * .55);line-height:1}
+.big{font-family:var(--f-ja);font-weight:600;font-size:min(calc(var(--rh) * .55),calc(var(--qf) * 1.9));line-height:1}
 .jm{font-family:var(--f-ui);font-weight:400;font-size:calc(var(--qf) * .72);line-height:1.45;color:var(--ink)}
 .ks{height:calc(var(--rh) - 12px);width:calc(var(--rh) - 12px);flex:none;border:1px solid var(--faint);border-radius:3px;background-image:linear-gradient(90deg,transparent calc(50% - .5px),var(--faint) calc(50% - .5px),var(--faint) calc(50% + .5px),transparent calc(50% + .5px)),linear-gradient(transparent calc(50% - .5px),var(--faint) calc(50% - .5px),var(--faint) calc(50% + .5px),transparent calc(50% + .5px))}
 .ks path{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -248,7 +249,7 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 .mk.x::before{transform:translate(-50%,-50%) rotate(45deg)} .mk.x::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .rev .q[data-i]{cursor:pointer}
 .q.sel{background:color-mix(in srgb,var(--g) 8%,transparent)}
-.star{flex:none;border:0;background:transparent;color:var(--line);font-size:21px;line-height:1;min-width:34px;min-height:34px;padding:0;position:relative;z-index:5}
+.star{flex:none;border:0;background:transparent;color:var(--line);font-size:21px;line-height:1;min-width:34px;min-height:30px;padding:0;position:relative;z-index:5}
 .star.on{color:#E9A21A}
 .cpanel{grid-column:1/-1}
 /* 학습 달력 */
@@ -296,7 +297,8 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 .cchip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:2px 6px 2px 12px;min-height:34px;font-size:15px}
 .cchip .ja{font-family:var(--f-ja);font-weight:600}
 .cchip .cx{color:var(--sub);font-size:13px;padding:0 4px}
-.qi{display:none;flex:none;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;font-size:12px;padding:0 9px;min-height:30px;position:relative;z-index:5}
+.qact{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;margin-left:auto;position:relative;z-index:5}
+.qi{display:none;flex:none;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;font-size:11.5px;padding:0 8px;min-height:26px;position:relative;z-index:5}
 .rev .qi{display:inline-flex;align-items:center}
 .homeb{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--g);border-radius:12px;background:var(--paper);color:var(--g);min-height:48px;padding:0 16px 0 12px;margin-right:6px;font-family:var(--f-head);font-weight:700;font-size:16px;flex:none;box-shadow:0 4px 12px -8px var(--g)}
 .homeb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -445,7 +447,6 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
     <button data-m="k"><span class="ja">書き取り</span><small>쓰기</small></button>
     <button data-m="o"><span class="ja">送りがな</span><small>오쿠리가나</small></button>
     <button data-m="d"><span class="ja">読み分け</span><small>음·훈 구분</small></button>
-    <button data-m="s"><span class="ja">書き順</span><small>필순·획수</small></button>
     <button data-m="a"><span class="ja">反対語</span><small>반대말</small></button>
     <button data-m="j"><span class="ja">四字熟語</span><small>사자성어</small></button>
   </div>
@@ -464,7 +465,7 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-02.9";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-03.1";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -489,7 +490,7 @@ for(const m of MODES)P[m]=P[m]||{};
 if(UI.gl.o===undefined)UI.gl.o=true;
 if(UI.gl.j===undefined)UI.gl.j=true;
 if(!GR.some(x=>x.g===UI.g))UI.g=3;
-if(!MODES.includes(UI.m))UI.m="y";
+if(!MODES.includes(UI.m)||UI.m==="s"||UI.m==="i")UI.m="y";   // 書き順은 메뉴에서 뺌(모아둔 것 복습만 가능)
 const POOLO={}, DPOOL={}, SPOOL={}, APOOL={}, JPOOL={}, AIDX={}, AMAP={}, JMAP={};
 // 反対語: 낱말|읽기|반대말|읽기|뜻|뜻
 const ANT_DATA=`上|うえ|下|した|위|아래
@@ -905,7 +906,7 @@ function renderHome(){
     return `<button class="tt${UI.m===m?" cur":""}" ${id?`id="${id}"`:`data-ht="${m}"`} style="--tc:${T.c}"><span class="tg">${T.g}</span>
       <span class="tn">${MNAME[m]}</span><span class="tk">${T.k}</span>
       <span class="tp"><i style="width:${pc}%"></i></span><span class="tpn">${L} / ${tot}</span></button>`};
-  $("#tgrid").innerHTML=["y","k","o","d","s","a","j"].map(m=>card(m,KAN?srcFor(UI.g,m).length:0)).join("")+card("i",Object.keys(IBY).length,"iroBtn");
+  $("#tgrid").innerHTML=["y","k","o","d","a","j"].map(m=>card(m,KAN?srcFor(UI.g,m).length:0)).join("")+card("i",Object.keys(IBY).length,"iroBtn");
   const n=colN();
   $("#tCol").textContent=n?`모아둔 ${n}개`:"☆을 누르면 모여요";
   const mo=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
@@ -1096,7 +1097,7 @@ const INSTR={
   j:`<span class="sq"></span>に漢字を書いて、四字熟語を完成させましょう。`,
   i:`<span class="ul">　　</span>の読み方を書きましょう。`};
 // 왼쪽 문제 칸 폭(코넬 세로줄 위치): 예문이 들어가면 넓게, 한 글자·그림이면 좁게
-function cueW(hasSent){return {y:hasSent?50:36,k:hasSent?50:40,o:hasSent?46:36,d:20,s:22,a:38,j:42,i:38}[SH.m]}
+function cueW(hasSent){return {y:hasSent?50:36,k:hasSent?50:40,o:hasSent?46:36,d:24,s:30,a:38,j:42,i:38}[SH.m]}
 function render(){
   renderTabs();
   if(!drillOn()){renderHome();return}   // 홈에 있을 때는 시트를 그리지 않음
@@ -1152,7 +1153,7 @@ function buildPage(sh,C){
   const row=i=>{const q=QS[i];if(!q)return `<div class="q"></div>`;
     const r=rowParts(q,gl);const on=!!COL[SH.m][q.key];
     return `<div class="q${selIdx===i?" sel":""}" data-i="${i}">
-      <div class="cue"><span class="num">${i+1}</span><span class="ct">${r.cue}${r.gl?`<span class="gl">${esc(r.gl)}</span>`:""}</span><button class="qi" data-memo="${i}">메모</button><button class="star${on?" on":""}" data-star="${i}" aria-pressed="${on}" aria-label="모아두기">${on?"★":"☆"}</button></div>
+      <div class="cue"><span class="num">${i+1}</span><span class="ct">${r.cue}${r.gl?`<span class="gl">${esc(r.gl)}</span>`:""}</span><span class="qact"><button class="star${on?" on":""}" data-star="${i}" aria-pressed="${on}" aria-label="모아두기">${on?"★":"☆"}</button><button class="qi" data-memo="${i}">메모</button></span></div>
       <div class="notes">${r.notes}</div>
       <canvas class="ink" data-i="${i}"></canvas></div>`};
   const colsHtml=[];for(let c=0;c<C;c++){const part=idx.slice(c*rpc,(c+1)*rpc);
