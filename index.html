@@ -55,7 +55,7 @@ button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .hdate{font-size:13.5px;color:var(--sub)}
 .hstk{margin-left:auto;font-family:var(--f-head);font-weight:700;color:var(--red);font-size:16px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.wd{background:var(--paper);border:1.5px solid var(--faint);border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:78px}
+.wd{background:var(--paper);border:1.5px solid var(--faint);border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:70px}
 .wd .wl{font-size:12px;color:var(--sub);font-family:var(--f-head);line-height:1.2}
 .wd .wn{font-size:13px;line-height:1.2;font-variant-numeric:tabular-nums}
 .wd.on{background:color-mix(in srgb,var(--g) 13%,var(--paper));border-color:color-mix(in srgb,var(--g) 40%,var(--paper))}
@@ -71,7 +71,20 @@ button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .gocard.alt small{color:var(--sub);opacity:1}
 .hcard{background:var(--paper);border:1.5px solid var(--faint);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .hh{font-family:var(--f-head);font-weight:700;font-size:13.5px;color:var(--sub)}
-.home .tab{border-radius:10px;min-height:46px}
+.pickb .tab{border-radius:10px;min-height:46px}
+.pickb{gap:10px} .ovb .pgo{margin:6px 0 0;width:100%;min-height:56px;font-size:18px}
+.hero{background:var(--g);color:var(--on-g);border-radius:20px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:6px}
+.hero .hl{font-family:var(--f-head);font-size:14px;opacity:.88}
+.hero .hsel{font-family:var(--f-head);font-size:19px;display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.hero .hsel b{font-size:25px}
+.lnk{border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:14px;opacity:.9;padding:6px 0;align-self:flex-start}
+.hero .chg{border:1.5px solid currentColor;border-radius:999px;padding:3px 13px;text-decoration:none;font-size:13.5px;opacity:.95;align-self:center}
+.hbig{margin-top:8px;border:0;border-radius:14px;background:var(--paper);color:var(--g);font-family:var(--f-head);font-weight:700;font-size:21px;min-height:60px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{border:1.5px solid var(--faint);background:var(--paper);border-radius:16px;padding:14px 14px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:100px}
+.tile .ti{font-size:22px;color:var(--g);line-height:1;margin-bottom:6px}
+.tile b{font-family:var(--f-head);font-size:16.5px} .tile small{font-size:12.5px;color:var(--sub)}
+.cq{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px dashed var(--faint)}
 .hset{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .hrev .rh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap} .hrev .rh b{font-family:var(--f-head);font-size:16px} .hrev .rh small{color:var(--sub);font-size:13px}
 .rbtns{display:flex;gap:6px;flex-wrap:wrap}
@@ -362,34 +375,11 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
       <div class="hstk" id="hstk"></div>
     </header>
     <div class="week" id="week"></div>
-    <div class="hgo" id="hgo"></div>
-    <div class="hcard">
-      <div class="hh">학년</div>
-      <nav class="tabs" id="tabs" aria-label="학년"></nav>
-      <div class="hh">문제 유형</div>
-      <div class="modes" id="modeSeg" role="group" aria-label="문제 종류">
-        <button data-m="y"><span class="ja">読み取り</span><small>읽기</small></button>
-        <button data-m="k"><span class="ja">書き取り</span><small>쓰기</small></button>
-        <button data-m="o"><span class="ja">送りがな</span><small>오쿠리가나</small></button>
-        <button data-m="d"><span class="ja">読み分け</span><small>음·훈 구분</small></button>
-        <button data-m="s"><span class="ja">書き順</span><small>필순·획수</small></button>
-        <button data-m="a"><span class="ja">反対語</span><small>반대말</small></button>
-        <button data-m="j"><span class="ja">四字熟語</span><small>사자성어</small></button>
-      </div>
-      <div class="hset">
-        <div class="seg" id="nSeg" role="group" aria-label="문제 수">
-          <button id="n10" data-n="10">10問</button>
-          <button id="n20" data-n="20">20問</button>
-        </div>
-        <button class="chip" id="sentBtn" aria-pressed="true">例文 넣기</button>
-        <button class="chip" id="glossBtn" aria-pressed="false">뜻 보기</button>
-      </div>
-    </div>
-    <div class="hcard hiro" id="hiro"></div>
-    <div class="hcard hrev" id="hrev"></div>
-    <div class="hlinks">
-      <button class="hlink" id="recBtn"><b>달력·기록</b><small>공부한 날 · 학년별 진도 · 지난 시트</small></button>
-      <button class="hlink" id="colBtn"><b>★ 모음</b><small>모아둔 한자 카드</small></button>
+    <div class="hero" id="hgo"></div>
+    <div class="tiles">
+      <button class="tile" id="colBtn"><span class="ti">★</span><b>복습</b><small id="tCol"></small></button>
+      <button class="tile" id="iroBtn"><span class="ti ja">色</span><b>いろいろ</b><small>날짜·숫자·熟字訓</small></button>
+      <button class="tile" id="recBtn"><span class="ti">✓</span><b>달력·기록</b><small id="tRec"></small></button>
     </div>
   </section>
 
@@ -404,13 +394,38 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 
 <div class="ov" id="memoOv" hidden><div class="ovb"><div class="ovh">漢字メモ<button class="tb ovx" data-close="memoOv">닫기</button></div><div class="memo" id="memo"></div></div></div>
 <div class="ov" id="recOv" hidden><div class="ovb"><div class="ovh">달력·기록<button class="tb ovx" data-close="recOv">닫기</button></div><section class="rec" id="rec"></section></div></div>
-<div class="ov" id="colOv" hidden><div class="ovb"><div class="ovh">★ 모아둔 한자<button class="tb ovx" data-close="colOv">닫기</button></div><div class="colv" id="colView"></div></div></div>
+<div class="ov" id="colOv" hidden><div class="ovb"><div class="ovh">★ 복습<button class="tb ovx" data-close="colOv">닫기</button></div><div class="colv" id="colView"></div></div></div>
 <div class="ov" id="doneOv" hidden><div class="ovb small"><div id="doneView"></div></div></div>
 <div class="ov" id="flashOv" hidden><div class="ovb"><div class="ovh">★ 카드로 훑어보기<button class="tb ovx" data-close="flashOv">닫기</button></div><div id="flashView"></div></div></div>
+<div class="ov" id="pickOv" hidden><div class="ovb pickb"><div class="ovh">무엇을 풀까요?<button class="tb ovx" data-close="pickOv">닫기</button></div>
+  <div class="hh">학년</div>
+  <nav class="tabs" id="tabs" aria-label="학년"></nav>
+  <div class="hh">문제 유형</div>
+  <div class="modes" id="modeSeg" role="group" aria-label="문제 종류">
+    <button data-m="y"><span class="ja">読み取り</span><small>읽기</small></button>
+    <button data-m="k"><span class="ja">書き取り</span><small>쓰기</small></button>
+    <button data-m="o"><span class="ja">送りがな</span><small>오쿠리가나</small></button>
+    <button data-m="d"><span class="ja">読み分け</span><small>음·훈 구분</small></button>
+    <button data-m="s"><span class="ja">書き順</span><small>필순·획수</small></button>
+    <button data-m="a"><span class="ja">反対語</span><small>반대말</small></button>
+    <button data-m="j"><span class="ja">四字熟語</span><small>사자성어</small></button>
+  </div>
+  <div class="hh">문제 수 · 보기</div>
+  <div class="hset">
+    <div class="seg" id="nSeg" role="group" aria-label="문제 수">
+      <button id="n10" data-n="10">10問</button>
+      <button id="n20" data-n="20">20問</button>
+    </div>
+    <button class="chip" id="sentBtn" aria-pressed="true">例文 넣기</button>
+    <button class="chip" id="glossBtn" aria-pressed="false">뜻 보기</button>
+  </div>
+  <button class="go pgo" id="pickGo">이걸로 시작하기</button>
+</div></div>
+<div class="ov" id="iroOv" hidden><div class="ovb"><div class="ovh">いろいろ<button class="tb ovx" data-close="iroOv">닫기</button></div><div class="hiro" id="hiro"></div></div></div>
 
 <script>
 "use strict";
-const BUILD="2026-12-02.4";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-02.5";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -789,7 +804,7 @@ function pick(g,m,n){
 let COL=LS("kd_col")||{};for(const m of MODES)COL[m]=COL[m]||{};   // COL[m][key]="2026-12-01"
 const colN=()=>MODES.reduce((s,m)=>s+Object.keys(COL[m]).length,0);
 const saveCol=()=>{LSset("kd_col",COL);pushDb(new Set());updRecBtn()};
-function updRecBtn(){const b=$("#colBtn small"),n=colN();if(b)b.textContent=n?`${n}개 모아둠 · 카드로 보기`:"모아둔 한자 카드"}
+function updRecBtn(){const b=$("#tCol"),n=colN();if(b)b.textContent=n?`모아둔 ${n}개`:"☆을 누르면 모여요"}
 function colLabel(m,k){if(m==="a"){const e=AMAP[k];return e?`${e.a.w}⇔${e.b.w}`:k.replace("|","⇔")}return k}
 // 모아둔 key → 문제를 낼 수 있는 항목
 function colItem(m,key){
@@ -833,24 +848,26 @@ function renderHome(){
   let w="";for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const k=ymd(x),r=by[k];
     w+=`<div class="wd${r?" on":""}${k===today()?" today":""}"><span class="wl">${"월화수목금토일"[i]}</span><span class="wn">${x.getDate()}</span>${r?`<span class="stamp">✓</span><span class="wc">${r.n}장</span>`:""}</div>`}
   $("#week").innerHTML=w;
-  const desc=(g,m,n,col)=>`${col?"★ 복습":esc(GNAME(g))} · ${esc(MNAME[m])} · ${n}問`;
-  // いろいろ 카드: 묶음을 누르면 바로 시트
-  $("#hiro").innerHTML=`<div class="rh"><b>いろいろ</b><small>날짜·숫자·세는 말·熟字訓처럼 따로 외우는 읽기 · 누르면 바로 시트</small>
+  // 큰 카드 하나: 오늘 할 일. 학년·유형은 「바꾸기」로 따로 열기
+  const sel=`<b>${esc(GNAME(UI.g))}</b> · ${esc(MNAME[UI.m])} · ${UI.n}問`;
+  $("#hgo").innerHTML=!KAN?`<div class="hl">漢字を ひらいています…</div>`:inProg()
+    ?`<div class="hl">이어서 하기</div><div class="hsel"><b>${esc(sheetName(SH))}</b> · ${esc(MNAME[SH.m])} · ${SH.n}問${SH.rev?" · 답 확인 중":""}</div>
+      <button class="hbig" id="goCont">이어서 풀기 ›</button>
+      <button class="lnk" id="goStart">새 시트로 시작 (${esc(GNAME(UI.g))} · ${esc(MNAME[UI.m])})</button>`
+    :`<div class="hl">${todayN?"한 장 더":"오늘의 시트"}</div><div class="hsel">${sel}<button class="lnk chg" id="pickBtn">바꾸기</button></div>
+      <button class="hbig" id="goStart">시작하기 ›</button>`;
+  const n=colN();
+  $("#tCol").textContent=n?`모아둔 ${n}개`:"☆을 누르면 모여요";
+  const mo=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  $("#tRec").textContent=`이번 달 ${Object.keys(by).filter(k=>k.startsWith(mo)).length}일`;
+}
+// いろいろ 창: 묶음을 누르면 바로 시트
+function renderIro(){
+  $("#hiro").innerHTML=`<div class="rh"><small>날짜·숫자·세는 말·熟字訓처럼 따로 외우는 읽기예요. 묶음을 누르면 바로 시트가 나와요.</small>
       <button class="chip iflag" id="iflag" aria-pressed="${!!UI.iflag}">특별한 것만 (⚠·★)</button></div>
     ${ISECS.map(s=>{const gs=IRO.filter(g=>g.sec===s.k);const cnt=c=>iroSrc(c).length;
       return `<div class="isec"><div class="ish">${s.t} <span class="ja">${s.ja}</span></div><div class="rbtns">${gs.map(g=>`<button class="rbtn ib" data-iro="${g.k}">${esc(g.t)}<small>${cnt(g.k)}</small></button>`).join("")}
         <button class="rbtn ib all" data-iro="sec:${s.k}">전체 섞기<small>${cnt("sec:"+s.k)}</small></button></div></div>`}).join("")}`;
-  $("#hgo").innerHTML=!KAN?`<div class="empty">漢字を ひらいています…</div>`:inProg()
-    ?`<button class="gocard" id="goCont"><div><b>이어서 하기</b><small>${esc(sheetName(SH))} · ${esc(MNAME[SH.m])} · ${SH.n}問${SH.rev?" · 답 확인 중":""}</small></div><span class="arr">›</span></button>
-      <button class="gocard alt" id="goStart"><div><b>새로 시작</b><small>${desc(UI.g,UI.m,UI.n)}</small></div></button>`
-    :`<button class="gocard" id="goStart"><div><b>${todayN?"한 장 더 하기":"오늘의 시트 시작"}</b><small>${desc(UI.g,UI.m,UI.n)}</small></div><span class="arr">›</span></button>`;
-  const n=colN();
-  $("#hrev").innerHTML=n
-    ?`<div class="rh"><b>★ 복습</b><small>모아둔 ${n}개 · 복습 시트에서 맞힌 건 ★를 끄면 졸업</small></div>
-      <div class="rbtns">${MODES.filter(m=>Object.keys(COL[m]).length).map(m=>`<button class="rbtn" data-colsheet="${m}">${MNAME[m]}<small>${Object.keys(COL[m]).length}</small></button>`).join("")}
-      <button class="rbtn fl" id="flAll">카드로 훑어보기</button></div>`
-    :`<div class="rh"><b>★ 복습</b><small>시트에서 ☆을 누르면 여기에 모여요</small></div>`;
-  updRecBtn();
 }
 /* ---------- 한 장 끝: 다음에 뭘 할지 고르기 ---------- */
 function showDone(stars,grad){
@@ -1225,7 +1242,8 @@ function renderCol(){
   if(colF!=="all"&&!cnt[colF])colF="all";
   const list=all.filter(e=>colF==="all"||e.m===colF);
   const chips=["all",...MODES].filter(m=>m==="all"||cnt[m]).map(m=>`<button class="cf" data-cf="${m}" aria-pressed="${colF===m}">${m==="all"?"전체":MNAME[m]} <small>${cnt[m]||0}</small></button>`).join("");
-  $("#colView").innerHTML=`<div class="cbar">${chips}<span class="sp"></span><button class="tb" id="colHide" aria-pressed="${colHide}">${colHide?"답 보이기":"답 가리기"}</button>${all.length?`<button class="tb" data-flash="${colF}">카드로 넘기기</button>`:""}${colF!=="all"?`<button class="go" data-colsheet="${colF}">이걸로 시트 만들기</button>`:""}</div>
+  const qs=MODES.filter(m=>cnt[m]).map(m=>`<button class="rbtn" data-colsheet="${m}">${MNAME[m]}<small>${cnt[m]}</small></button>`).join("");
+  $("#colView").innerHTML=`${all.length?`<div class="cq"><div class="ish">복습 시트 — 맞힌 건 ★를 끄면 졸업해요</div><div class="rbtns">${qs}<button class="rbtn fl" data-flash="all">카드로 훑어보기</button></div></div>`:""}<div class="cbar">${chips}<span class="sp"></span><button class="tb" id="colHide" aria-pressed="${colHide}">${colHide?"답 보이기":"답 가리기"}</button>${all.length?`<button class="tb" data-flash="${colF}">카드로 넘기기</button>`:""}${colF!=="all"?`<button class="go" data-colsheet="${colF}">이걸로 시트 만들기</button>`:""}</div>
     ${colHide&&list.length?`<p class="note">카드를 누르면 읽기와 뜻이 보여요.</p>`:""}
     ${list.length?`<div class="clist${colHide?" colhide":""}">${list.map(colCard).join("")}</div>`:`<p class="note">아직 모아둔 한자가 없어요. 문제 줄의 ☆을 누르면 여기에 모여요.</p>`}`;
 }
@@ -1370,10 +1388,13 @@ document.addEventListener("click",e=>{
     toast(on?"모아뒀어요 · 「★ 모음」에서 볼 수 있어요":"모음에서 뺐어요");return}
   if(t.dataset.uncol){const v=t.dataset.uncol,m=v[0],k=v.slice(2);delete COL[m][k];saveCol();renderCol();if(SH&&SH.m===m&&SH.items.length)render();return}
   if(t.dataset.colsheet){const m=t.dataset.colsheet;if(m!=="i"){UI.m=m;saveUI()}$("#colOv").hidden=true;if(newSheet(true,null,m))showDrill();else renderHome();return}
-  if(t.dataset.iro){if(newIroSheet(t.dataset.iro))showDrill();return}
-  if(t.id==="iflag"){UI.iflag=!UI.iflag;saveUI();renderHome();return}
+  if(t.dataset.iro){$("#iroOv").hidden=true;if(newIroSheet(t.dataset.iro))showDrill();return}
+  if(t.id==="iroBtn"){renderIro();$("#iroOv").hidden=false;return}
+  if(t.id==="pickBtn"){renderTabs();$("#pickOv").hidden=false;return}
+  if(t.id==="pickGo"){$("#pickOv").hidden=true;newSheet();showDrill();return}
+  if(t.id==="iflag"){UI.iflag=!UI.iflag;saveUI();renderIro();return}
   if(t.id==="homeBtn"){showHome();return}
-  if(t.id==="goStart"){newSheet();showDrill();return}
+  if(t.id==="goStart"){$("#pickOv").hidden=true;newSheet();showDrill();return}
   if(t.id==="goCont"){showDrill();return}
   if(t.id==="dNext"){$("#doneOv").hidden=true;if(againSheet())showDrill();else showHome();return}
   if(t.id==="dStar"){const keys=SH.items.map(raw=>R(raw,SH.m)).filter(q=>q&&COL[SH.m][q.key]).map(q=>q.key);
