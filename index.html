@@ -403,7 +403,7 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-02.2";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-02.3";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -997,13 +997,13 @@ function render(){
     sh.innerHTML=SH&&!srcFor(SH.g,SH.m).length
       ?`<div class="empty"><div class="ja">この学年には ありません</div>${esc(GNAME(SH.g))} 한자만으로 된 ${esc(MNAME[SH.m])} 문제가 없어요. 다른 학년을 골라 보세요.</div>`
       :`<div class="empty"><div class="ja">シートを つくろう</div>「새 시트」를 누르면 문제가 나와요.</div>`;
-    $("#tools").innerHTML="";return;
+    $("#tools").innerHTML=`<button class="tb" id="homeBtn" aria-label="홈으로">‹ 홈</button>`;return;
   }
   document.documentElement.style.setProperty("--g",`var(--g${SH.g})`);
   if(SH.loading){
     sh.className="page";sh.removeAttribute("style");
     sh.innerHTML=`<div class="loading"><div class="ja"><span class="pen" aria-hidden="true">✎</span> 例文を つくっています…</div>${SH.n}문제에 맞는 짧은 문장을 만드는 중이에요. 한 번 만든 문장은 저장돼서 다음부터는 바로 나와요.</div>`;
-    $("#tools").innerHTML="";return;
+    $("#tools").innerHTML=`<button class="tb" id="homeBtn" aria-label="홈으로">‹ 홈</button>`;return;
   }
   renderTools();   // 도구 줄 높이를 먼저 알아야 쪽 높이를 정함
   layoutPage(sh);
