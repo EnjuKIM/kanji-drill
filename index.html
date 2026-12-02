@@ -143,6 +143,7 @@ button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .dstamp{width:64px;height:64px;border-radius:50%;background:var(--g);color:var(--on-g);font-size:34px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto}
 .done h2{margin:0;font-family:var(--f-head);font-size:22px}
 .done p{margin:0;color:var(--sub);font-size:14.5px}
+.done .warn2{color:var(--red);font-weight:600}
 .done .go{margin:4px 0 0;min-height:54px}
 .done .tb{justify-content:center;min-height:48px;font-size:15px}
 /* ★ 카드로 훑어보기 */
@@ -676,11 +677,14 @@ body.drilling .tabbar{display:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-03.3";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-03.4";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// 저장: 성공하면 true. 실패(저장 공간 부족 등)하면 조용히 넘기지 않고 알림 (B03)
+let lsWarnT=0;
+const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}
+  catch(e){if(Date.now()-lsWarnT>15000){lsWarnT=Date.now();setTimeout(()=>toast("⚠ 저장하지 못했어요 · 아이패드 저장 공간을 확인해 주세요"),0)}return false}};
 const GR=[{g:1,n:"1年生"},{g:2,n:"2年生"},{g:3,n:"3年生"},{g:4,n:"4年生"},{g:5,n:"5年生"},{g:6,n:"6年生"},{g:8,n:"中学"}];
 const GNAME=g=>(GR.find(x=>x.g===g)||{}).n||"";
 const isK=ch=>/[㐀-鿿豈-﫿々〆ヶ]/.test(ch);
@@ -697,7 +701,12 @@ let P=LS("kd_prog")||{y:{},k:{}};   // P[m][word]=[ok,ng,streak,hot,day]
 const MODES=["y","k","o","d","s","a","j","i"], MNAME={y:"読み取り",k:"書き取り",o:"送りがな",d:"読み分け",s:"書き順",a:"反対語",j:"四字熟語",i:"いろいろ"};
 const WMODES=["y","k","o"];          // 단어로 내는 유형(예문을 쓰는 유형)
 const GLM=["y","k","o","a","j"];     // 뜻 보기를 쓰는 유형
-for(const m of MODES)P[m]=P[m]||{};
+// 저장값 형태 검사 (B09): 깨진 값이 있어도 앱이 멈추지 않게
+const isObj=o=>o&&typeof o==="object"&&!Array.isArray(o);
+if(!isObj(P))P={};
+for(const m of MODES)if(!isObj(P[m]))P[m]={};
+if(!isObj(UI.gl))UI.gl={y:false,k:true};
+if(![10,20].includes(UI.n))UI.n=10;
 if(UI.gl.o===undefined)UI.gl.o=true;
 if(UI.gl.j===undefined)UI.gl.j=true;
 if(!GR.some(x=>x.g===UI.g))UI.g=3;
@@ -946,12 +955,18 @@ const JUKU_DATA=`十中八九|じっ.ちゅう.はっ.く|십중팔구 · 거의
 一喜一憂|いっ.き.いち.ゆう|일희일우 · 상황마다 기뻐하고 걱정함`;
 const isOk=it=>!it.seg[0].whole&&it.seg[0].k&&!it.seg[it.seg.length-1].k;
 let H=LS("kd_hist")||[];              // [{id,d,g,m,n,ok,sec}]
+if(!Array.isArray(H))H=[];H=H.filter(h=>isObj(h)&&typeof h.d==="string");
 let SH=LS("kd_sheet");                // 지금 시트
-let KAN=null; const BY={}, POOL={}, WORD={};
+if(SH&&(!isObj(SH)||!Array.isArray(SH.items))){LSset("kd_sheet_broken",SH);SH=null}   // 깨진 시트는 따로 보관하고 새로
+if(SH&&!isObj(SH.ink))SH.ink={};
+let KAN=null,KERR=null; const BY={}, POOL={}, WORD={};
 let tool="pen", penSeen=!!LS("kd_pen"), finger=!penSeen, undoStack=[], selIdx=-1, clearArm=false;
 const saveUI=()=>LSset("kd_ui",UI);
-const saveP=()=>{LSset("kd_prog",P);LSset("kd_hist",H)};
+const saveP=()=>{const a=LSset("kd_prog",P),b=LSset("kd_hist",H);return a&&b};
 let sheetT=null; const saveSheetSoon=()=>{clearTimeout(sheetT);sheetT=setTimeout(()=>LSset("kd_sheet",SH),400)};
+// 앱을 내리거나 닫을 때 마지막 획까지 바로 저장
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&SH){clearTimeout(sheetT);LSset("kd_sheet",SH)}});
+window.addEventListener("pagehide",()=>{if(SH){clearTimeout(sheetT);LSset("kd_sheet",SH)}});
 
 /* ---------- 데이터 ---------- */
 // いろいろ: 일본어 상습범 카드의 「いろいろ」 장 그대로 — [말, 읽기, 뜻, 특별(⚠/★)]
@@ -1007,7 +1022,10 @@ const srcFor=(g,m)=>(m==="o"?POOLO:m==="d"?DPOOL:m==="s"?SPOOL:m==="a"?APOOL:m==
 /* ---------- いろいろ: 학년과 상관없이 묶음(날짜·세는 말·熟字訓…)별로 ---------- */
 const ISECS=[{k:"num",t:"숫자·날짜",ja:"数・日付"},{k:"juku",t:"특수 읽기",ja:"熟字訓"},{k:"unit",t:"비율·단위",ja:"割合・単位"}];
 const IBY={},IGRP={};
-IRO.forEach(g=>{IGRP[g.k]=g;g.s.forEach((sec,si)=>sec.i.forEach((x,ii)=>{const id=`${g.k}${si}_${ii}`;
+// ID는 순서가 아니라 내용(묶음:말:읽기)으로 정함 (B08). 예전 순서 ID → 새 ID 변환표 IOLD
+const IOLD={};
+IRO.forEach(g=>{IGRP[g.k]=g;g.s.forEach((sec,si)=>sec.i.forEach((x,ii)=>{let id=`${g.k}:${x[0]}:${x[1]}`,n=2;while(IBY[id])id=`${g.k}:${x[0]}:${x[1]}#${n++}`;
+  IOLD[`${g.k}${si}_${ii}`]=id;
   IBY[id]={id,key:id,c:id,g:0,w:x[0],r:x[1],ko:x[2]||"",f:!!x[3],grp:g.k,st:sec.t}}))});
 const iroName=c=>{if(!c)return "";if(c.startsWith("sec:")){const s=ISECS.find(x=>"sec:"+x.k===c);return s?s.t+" 전체":""}return (IGRP[c]||{}).t||""};
 function iroSrc(c){const all=Object.values(IBY).filter(x=>c.startsWith("sec:")?IGRP[x.grp].sec===c.slice(4):x.grp===c);
@@ -1052,7 +1070,17 @@ function pick(g,m,n){
   return out;
 }
 /* ---------- 모아둔 한자(내가 ☆로 고른 문제) ---------- */
-let COL=LS("kd_col")||{};for(const m of MODES)COL[m]=COL[m]||{};   // COL[m][key]="2026-12-01"
+let COL=LS("kd_col")||{};if(!isObj(COL))COL={};for(const m of MODES)if(!isObj(COL[m]))COL[m]={};   // COL[m][key]="2026-12-01"
+// 예전 いろいろ ID(순서 기반)로 쌓인 기록·★·쓰던 시트를 새 ID로 옮김 — 지우지 않고 이름만 바꿈
+function migrateIroIds(){
+  let ch=false;
+  const mv=o=>{for(const k of Object.keys(o)){const n=IOLD[k];if(n){if(!(n in o))o[n]=o[k];delete o[k];ch=true}}};
+  mv(P.i);mv(COL.i);
+  if(SH&&SH.m==="i"&&SH.items.some(k=>IOLD[k])){SH.items=SH.items.map(k=>IOLD[k]||k);ch=true}
+  if(ch){LSset("kd_prog",P);LSset("kd_col",COL);if(SH)LSset("kd_sheet",SH)}
+  return ch;
+}
+migrateIroIds();
 const colN=()=>MODES.reduce((s,m)=>s+Object.keys(COL[m]).length,0);
 const saveCol=()=>{LSset("kd_col",COL);pushDb(new Set());updRecBtn()};
 function updRecBtn(){const b=$("#tCol"),n=colN();if(b)b.textContent=n?`모아둔 ${n}개`:"☆을 누르면 모여요"}
@@ -1087,6 +1115,8 @@ function newSheet(fromCol,keys,mode){
 const drillOn=()=>!$("#drill").hidden;
 function showDrill(){$("#home").hidden=true;$("#drill").hidden=false;document.body.classList.add("drilling");window.scrollTo({top:0});render()}
 function showHome(){$("#drill").hidden=true;$("#home").hidden=false;document.body.classList.remove("drilling");window.scrollTo({top:0});renderTabs();renderHome()}
+// 풀던 시트를 새 시트로 바꾸기 전에 늘 같은 방식으로 물어봄 (B04)
+const okReplace=()=>!inProg()||confirm("풀던 시트가 있어요. 새 시트로 시작하면 쓰던 글씨가 지워져요. 새로 시작할까요?");
 const inProg=()=>!!(SH&&SH.items&&SH.items.length&&!SH.done&&(SH.t0||SH.rev||Object.keys(SH.ink||{}).length));
 function dayMap(){const by={};for(const h of H){(by[h.d]=by[h.d]||{n:0}).n++}return by}
 function streakN(by){let s=0;const c=new Date();if(!by[today()])c.setDate(c.getDate()-1);while(by[ymd(c)]){s++;c.setDate(c.getDate()-1)}return s}
@@ -1112,7 +1142,9 @@ function renderToday(){
     w+=`<div class="wday${r?" on":""}${k===today()?" today":""}"><span>${"月火水木金土日"[i]}</span><b>${x.getDate()}</b><i></i></div>`}
   $("#tWeek").innerHTML=w;
   // 오늘의 학습: 가장 크게, 한 번 눌러 시작
-  if(!KAN){$("#tMain").innerHTML=`<div class="tmeta">漢字を ひらいています…</div>`}
+  if(!KAN){$("#tMain").innerHTML=KERR
+    ?`<div class="tname">漢字を ひらけません</div><div class="tmeta">한자 데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</div><div class="tbtns"><button class="pbtn" id="kRetry">다시 시도</button></div>`
+    :`<div class="tmeta">漢字を ひらいています…</div>`}
   else if(inProg()){const m=SH.m;
     $("#tMain").innerHTML=`<div class="tglyph" aria-hidden="true">${(TYPES[m]||TYPES.y).g}</div>
       <div class="tsel">${esc(SH.m==="i"?"いろいろ":SH.col?"★ 복습":KGN(SH.g))} · 이어서 하기</div>
@@ -1192,10 +1224,10 @@ function renderIro(){
         <button class="rbtn ib all" data-iro="sec:${s.k}">전체 섞기<small>${cnt("sec:"+s.k)}</small></button></div></div>`}).join("")}`;
 }
 /* ---------- 한 장 끝: 다음에 뭘 할지 고르기 ---------- */
-function showDone(stars,grad){
+function showDone(stars,grad,saved){
   const todayN=(dayMap()[today()]||{n:0}).n;
   $("#doneView").innerHTML=`<div class="done"><div class="dstamp">✓</div><h2>한 장 끝!</h2>
-    <p>오늘 ${todayN}장째 · ★ ${stars}개 · ${fmt(SH.el)}${SH.col?` · 졸업 ${grad}개`:""}</p>
+    ${saved===false?`<p class="warn2">⚠ 기록을 저장하지 못했어요. 아이패드 저장 공간을 확인한 뒤 다시 열어 주세요.</p>`:""}<p>오늘 ${todayN}장째 · ★ ${stars}개 · ${fmt(SH.el)}${SH.col?` · 졸업 ${grad}개`:""}</p>
     <button class="go" id="dNext">${SH.col?"★ 복습 한 장 더":"다음 시트"}</button>
     ${stars&&!SH.col?`<button class="tb" id="dStar">★ ${stars}개 바로 다시 풀기</button>`:""}
     <button class="tb" id="dHome">홈으로</button></div>`;
@@ -1209,7 +1241,7 @@ function renderFlash(){
   if(!FL.list.length){v.innerHTML=`<div class="fl"><div class="flc"><div class="flm">카드가 없어요. 모두 외웠어요!</div></div></div>`;return}
   FL.i=Math.min(FL.i,FL.list.length-1);
   const e=FL.list[FL.i],f=colInfo(e.m,e.k);
-  v.innerHTML=`<div class="fl"><div class="flc" id="flCard">${FL.flip
+  v.innerHTML=`<div class="fl"><div class="flc" id="flCard" role="button" tabindex="0" aria-label="카드 뒤집기">${FL.flip
       ?`<div class="flf">${f.ruby}</div>${f.read?`<div class="flr">${esc(f.read)}</div>`:""}<div class="flm">${esc(f.mean)}</div>`
       :`<div class="flf">${f.plain}</div><div class="flhint">눌러서 읽기·뜻 보기</div>`}
       <div class="flt">${MNAME[e.m]}${f.g?` · ${esc(GNAME(f.g))}`:""}</div></div>
@@ -1395,11 +1427,11 @@ function layoutPage(sh){
   const pg0=SH.pg||0;
   if(!wide){buildPage(sh,1);return}
   const score=r=>(r.bx>=40?1000-r.pages*100:0)+r.bx;   // 쪽 수가 적은 게 먼저, 그다음 칸 크기
-  SH.pg=pg0;const a=buildPage(sh,2);
-  SH.pg=pg0;const b=buildPage(sh,1);
-  if(score(a)>score(b)){SH.pg=pg0;buildPage(sh,2)}
+  SH.pg=pg0;const a=buildPage(sh,2,true);   // 시험 배치(필기 캔버스는 안 만듦)
+  SH.pg=pg0;const b=buildPage(sh,1,true);
+  SH.pg=pg0;buildPage(sh,score(a)>score(b)?2:1);
 }
-function buildPage(sh,C){
+function buildPage(sh,C,trial){
   const QS=SH.items.map(raw=>R(raw,SH.m));
   const gl=!!UI.gl[SH.m]&&GLM.includes(SH.m);
   const n=QS.length;
@@ -1413,13 +1445,14 @@ function buildPage(sh,C){
   const perCol=Math.max(1,Math.min(Math.ceil(10/C),Math.floor(bodyGuess/MINR)));
   let p=Math.min(n,perCol*C);const pages=Math.ceil(n/p);p=Math.ceil(n/pages);
   const cur=Math.min(Math.max(0,SH.pg||0),pages-1);SH.pg=cur;PG={pages,p,cur};
+  if(SH.rev&&!trial){SH.seen=Array.isArray(SH.seen)?SH.seen:[];if(!SH.seen.includes(cur))SH.seen.push(cur)}   // 답을 본 쪽
   const rpc=Math.ceil(p/C);
   const idx=[];for(let i=cur*p;i<Math.min(n,(cur+1)*p);i++)idx.push(i);
   const hasSent=idx.some(i=>QS[i]&&QS[i].it&&UI.sent&&WMODES.includes(SH.m)&&SENT[QS[i].it.w]);
   const row=i=>{const q=QS[i];if(!q)return `<div class="q"></div>`;
     const r=rowParts(q,gl);const on=!!COL[SH.m][q.key];
     return `<div class="q${selIdx===i?" sel":""}" data-i="${i}">
-      <div class="cue"><span class="num">${i+1}</span><span class="ct">${r.cue}${r.gl?`<span class="gl">${esc(r.gl)}</span>`:""}</span><span class="qact"><button class="star${on?" on":""}" data-star="${i}" aria-pressed="${on}" aria-label="모아두기">${on?"★":"☆"}</button><button class="qi" data-memo="${i}">메모</button></span></div>
+      <div class="cue"><span class="num">${i+1}</span><span class="ct">${r.cue}${r.gl?`<span class="gl">${esc(r.gl)}</span>`:""}</span><span class="qact"><button class="star${on?" on":""}" data-star="${i}" aria-pressed="${on}" aria-label="${i+1}번 모아두기">${on?"★":"☆"}</button><button class="qi" data-memo="${i}">메모</button></span></div>
       <div class="notes">${r.notes}</div>
       <canvas class="ink" data-i="${i}"></canvas></div>`};
   const colsHtml=[];for(let c=0;c<C;c++){const part=idx.slice(c*rpc,(c+1)*rpc);
@@ -1458,7 +1491,7 @@ function buildPage(sh,C){
     if(tall&&qf>12){qf-=1;moved=true}
     if(!moved)break;apply();
   }
-  for(const cv of sh.querySelectorAll("canvas.ink"))setupCanvas(cv,+cv.dataset.i);
+  if(!trial)for(const cv of sh.querySelectorAll("canvas.ink"))setupCanvas(cv,+cv.dataset.i);
   return{C,bx,pages};
 }
 // 시트에서 홈으로: 눈에 잘 띄는 집 모양 버튼
@@ -1595,12 +1628,26 @@ function drawStroke(ctx,s,col){
   for(let j=3;j<s.length;j+=2)ctx.lineTo(s[j]/2,s[j+1]/2);
   ctx.stroke();ctx.restore();
 }
+// 이 줄의 답 칸 기준(답 칸 시작 x · 칸 크기 · 줄 높이). 화면을 돌려 배치가 바뀌면 획을 새 기준으로 옮김 (B02)
+function inkFrame(row){const nt=row.querySelector(".notes");
+  return{nl:nt?Math.round(nt.offsetLeft):0,bx:parseFloat($("#sheet").style.getPropertyValue("--bx"))||40,rh:row.offsetHeight}}
+function moveInk(strokes,a,b){
+  const s=b.bx/a.bx,cs=a.nl?b.nl/a.nl:1;
+  for(const st of strokes)for(let j=1;j+1<st.length;j+=2){let X=st[j]/2,Y=st[j+1]/2;
+    X=X>=a.nl?b.nl+(X-a.nl)*s:X*cs;          // 답 칸 쪽은 칸 시작점 기준으로, 문제 칸 쪽은 비율로
+    Y=b.rh/2+(Y-a.rh/2)*s;                    // 칸은 줄 가운데에 있으니 가운데 기준으로
+    st[j]=Math.round(X*2);st[j+1]=Math.round(Y*2)}
+}
 function setupCanvas(cv,i){
   const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.offsetWidth,Hh=cv.offsetHeight;
   cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);
   const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  const F=inkFrame(cv.parentElement);SH.fr=isObj(SH.fr)?SH.fr:{};
+  const f0=SH.fr[i];
+  if(f0&&SH.ink[i]&&SH.ink[i].length&&(f0.nl!==F.nl||f0.bx!==F.bx||f0.rh!==F.rh)){moveInk(SH.ink[i],f0,F);saveSheetSoon()}
+  SH.fr[i]=F;
   const col=inkColor();for(const s of (SH.ink[i]||[]))drawStroke(ctx,s,col);
-  let cur=null;
+  let cur=null,curId=null;   // 지금 쓰는 획의 포인터만 받음(손바닥·다른 손가락이 끼어들지 않게)
   // 캔버스는 그림만 그리고, 입력은 줄(.q)에서 받음. 펜슬은 줄 어디서나, 손가락은 네모·괄호 안에서만 써짐 → 빈 곳을 밀면 스크롤
   const host=cv.parentElement,ZONE=".bx,.az,.run";
   const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*2),Math.round((e.clientY-r.top)*2)]};
@@ -1610,19 +1657,21 @@ function setupCanvas(cv,i){
     if(e.target.closest("button"))return;   // ☆·메모 버튼은 글씨로 치지 않음
     if(e.pointerType==="pen"&&!penSeen){penSeen=true;finger=false;LSset("kd_pen",true);document.body.classList.toggle("finger",finger);renderTools();toast("펜슬을 찾았어요 · 이제 손가락은 스크롤만 해요")}
     if(e.pointerType==="touch"&&(!finger||!e.target.closest(ZONE)))return;
+    if(cur)return;                           // 이미 다른 포인터로 쓰는 중
     e.preventDefault();try{host.setPointerCapture(e.pointerId)}catch(_){}
+    curId=e.pointerId;
     if(!SH.t0){SH.t0=Date.now()}
     const [x,y]=pt(e);cur=[tool==="er"?1:0,x,y];(SH.ink[i]=SH.ink[i]||[]).push(cur);undoStack.push(i);
     drawStroke(ctx,cur,col);clearArm=false;
   });
   host.addEventListener("pointermove",e=>{
-    if(!cur)return;e.preventDefault();
+    if(!cur||e.pointerId!==curId)return;e.preventDefault();
     const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
     const c=inkColor();
     for(const ev of evs){const [x,y]=pt(ev);const lx=cur[cur.length-2],ly=cur[cur.length-1];if(Math.abs(x-lx)+Math.abs(y-ly)<2)continue;
       cur.push(x,y);const er=cur[0]===1;ctx.save();ctx.globalCompositeOperation=er?"destination-out":"source-over";ctx.strokeStyle=c;ctx.lineWidth=er?16:2.8;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(lx/2,ly/2);ctx.lineTo(x/2,y/2);ctx.stroke();ctx.restore()}
   });
-  const end=()=>{if(cur){cur=null;saveSheetSoon()}};
+  const end=e=>{if(cur&&(!e||e.pointerId===curId)){cur=null;curId=null;saveSheetSoon()}};
   host.addEventListener("pointerup",end);host.addEventListener("pointercancel",end);host.addEventListener("lostpointercapture",end);
 }
 function redrawCol(i){const cv=document.querySelector(`canvas.ink[data-i="${i}"]`);if(!cv)return;const ctx=cv.getContext("2d");ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();const c=inkColor();for(const s of (SH.ink[i]||[]))drawStroke(ctx,s,c)}
@@ -1631,6 +1680,7 @@ function redrawCol(i){const cv=document.querySelector(`canvas.ink[data-i="${i}"]
 function reveal(){SH.el=elapsed();SH.rev=true;selIdx=-1;LSset("kd_sheet",SH);render();prefetchSent()}
 // 기록하고 바로 다음 시트: ★한 문제는 다시 볼 것(틀림), 나머지는 맞힘으로 셈
 function finish(){
+  if(!SH||SH.done||H.some(h=>h.id===SH.id)){if(SH)SH.done=true;return}   // 같은 시트를 두 번 기록하지 않음 (B07)
   const d=today();const dirty=new Set();
   SH.items.forEach((raw,i)=>{
     const q=R(raw,SH.m);if(!q)return;
@@ -1639,10 +1689,12 @@ function finish(){
     r[3]=0;r[4]=d;P[SH.m][q.key]=r;dirty.add(q.g);
   });
   const ok=okCount();
-  H.push({id:SH.id,d,g:SH.g,m:SH.m,n:SH.n,ok,sec:Math.round(SH.el)});if(H.length>300)H=H.slice(-300);
+  // 지난 시트는 오래 쌓여도 자르지 않음 (B06): 하루 몇 장씩 몇 년 써도 충분한 5000장까지 보관
+  H.push({id:SH.id,d,g:SH.g,m:SH.m,n:SH.n,ok,sec:Math.round(SH.el)});if(H.length>5000)H=H.slice(-5000);
   const stars=SH.n-ok;   // 복습 시트에서는 ★를 끈 것 = 졸업
-  SH.done=true;LSset("kd_sheet",SH);saveP();pushDb(dirty);render();
-  showDone(stars,SH.col?ok:0);
+  SH.done=true;
+  const saved=saveP()&&LSset("kd_sheet",SH);pushDb(dirty);render();
+  showDone(stars,SH.col?ok:0,saved);
 }
 let tickT=null;
 function tick(){clearInterval(tickT);if(!SH||SH.rev)return;tickT=setInterval(()=>{const el=$("#time");if(!el)return;const s=elapsed();el.textContent=fmt(s);el.classList.toggle("over",s>goalMin()*60)},1000)}
@@ -1689,7 +1741,7 @@ async function initDb(){
     try{const ss=await Promise.all(DOCG.map(g=>db.doc("sent/g"+g).get()));
       ss.forEach(s=>{if(!s.exists)return;for(const row of ((s.data()||{}).rows||[])){if(Array.isArray(row)&&row[0]&&!SENT[row[0]]){SENT[row[0]]=String(row[1]||"");changed=true}}});
       LSset("kd_sent",SENT)}catch(e){}
-    saveP();dbState="기록은 클라우드에도 저장돼요 · 다른 기기에서 열어도 이어져요.";
+    if(migrateIroIds())needPush=true;saveP();dbState="기록은 클라우드에도 저장돼요 · 다른 기기에서 열어도 이어져요.";
     if(KAN){if(needPush){needPush=false;pushDb(new Set(DOCG))}if(changed)render();else renderRec()}
   }catch(e){dbState="클라우드 기록을 불러오지 못했어요 · 이 기기 기록으로 계속해요.";renderRec()}
 }
@@ -1715,17 +1767,17 @@ document.addEventListener("click",e=>{
     const sn=$("#starN");if(sn)sn.textContent=starN();
     toast(on?"모아뒀어요 · 「★ 모음」에서 볼 수 있어요":"모음에서 뺐어요");return}
   if(t.dataset.uncol){const v=t.dataset.uncol,m=v[0],k=v.slice(2);delete COL[m][k];saveCol();renderCol();if(SH&&SH.m===m&&SH.items.length)render();return}
-  if(t.dataset.colsheet){const m=t.dataset.colsheet;if(m!=="i"){UI.m=m;saveUI()}if(newSheet(true,null,m))showDrill();else renderHome();return}
-  if(t.dataset.iro){$("#iroOv").hidden=true;if(newIroSheet(t.dataset.iro))showDrill();return}
+  if(t.dataset.colsheet){if(!okReplace())return;const m=t.dataset.colsheet;if(m!=="i"){UI.m=m;saveUI()}if(newSheet(true,null,m))showDrill();else renderHome();return}
+  if(t.dataset.iro){if(!okReplace())return;$("#iroOv").hidden=true;if(newIroSheet(t.dataset.iro))showDrill();return}
   if(t.id==="iroBtn"){renderIro();$("#iroOv").hidden=false;return}
   if(t.dataset.hg){UI.g=+t.dataset.hg;saveUI();renderTabs();renderHome();return}
   if(t.id==="goalBtn"){UI.goal=((UI.goal||2)%5)+1;saveUI();renderHome();toast(`오늘 목표: 하루 ${UI.goal}장`);return}
-  if(t.dataset.ht){if(inProg()&&!confirm("풀던 시트가 있어요. 새 시트로 시작할까요?"))return;UI.m=t.dataset.ht;saveUI();newSheet();showDrill();return}
+  if(t.dataset.ht){if(!okReplace())return;UI.m=t.dataset.ht;saveUI();newSheet();showDrill();return}
   if(t.id==="pickBtn"){renderTabs();$("#pickOv").hidden=false;return}
-  if(t.id==="pickGo"){$("#pickOv").hidden=true;newSheet();showDrill();return}
+  if(t.id==="pickGo"){if(!okReplace())return;$("#pickOv").hidden=true;newSheet();showDrill();return}
   if(t.id==="iflag"){UI.iflag=!UI.iflag;saveUI();renderIro();return}
   if(t.id==="homeBtn"){showHome();return}
-  if(t.id==="goStart"){if(inProg()&&!confirm("풀던 시트가 있어요. 새 시트로 시작할까요?"))return;$("#pickOv").hidden=true;newSheet();showDrill();return}
+  if(t.id==="goStart"){if(!okReplace())return;$("#pickOv").hidden=true;newSheet();showDrill();return}
   if(t.id==="goCont"){showDrill();return}
   if(t.id==="dNext"){$("#doneOv").hidden=true;if(againSheet())showDrill();else showHome();return}
   if(t.id==="dStar"){const keys=SH.items.map(raw=>R(raw,SH.m)).filter(q=>q&&COL[SH.m][q.key]).map(q=>q.key);
@@ -1749,26 +1801,43 @@ document.addEventListener("click",e=>{
   if(t.id==="fgBtn"){finger=!finger;document.body.classList.toggle("finger",finger);renderTools();return}
   if(t.id==="pgPrev"||t.id==="pgNext"){SH.pg=(SH.pg||0)+(t.id==="pgNext"?1:-1);selIdx=-1;saveSheetSoon();render();return}
   if(t.id==="revBtn"){reveal();return}
-  if(t.id==="finBtn"){finish();return}
+  if(t.id==="kRetry"){location.reload();return}
+  if(t.id==="finBtn"){if(PG.pages>1&&(SH.seen||[]).length<PG.pages&&!confirm(`아직 답을 안 본 쪽이 있어요 (${(SH.seen||[]).length}/${PG.pages}쪽 확인). ★ 없는 문제는 맞힌 것으로 기록돼요. 그래도 기록할까요?`))return;finish();return}
 });
 // 화면을 돌리거나 크기가 바뀌면 한 장을 다시 맞춤
 let lastW=window.innerWidth,lastH=window.innerHeight,rzT=null;
 window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{
   if((Math.abs(innerWidth-lastW)>40||Math.abs(innerHeight-lastH)>80)&&SH&&KAN){lastW=innerWidth;lastH=innerHeight;render()}},150)});
 document.body.classList.toggle("finger",finger);
+// 창(모달): 대화상자로 알리고, 열리면 안쪽에 초점, Esc로 닫기, 닫히면 원래 자리로 (B12)
+for(const ov of document.querySelectorAll(".ov")){const b=ov.querySelector(".ovb");if(!b)continue;
+  b.setAttribute("role","dialog");b.setAttribute("aria-modal","true");
+  const h=b.querySelector(".ovh");if(h&&h.firstChild)b.setAttribute("aria-label",String(h.firstChild.textContent||"").trim());
+  new MutationObserver(()=>{
+    if(!ov.hidden){ov._ret=document.activeElement;setTimeout(()=>{if(!ov.contains(document.activeElement)){const f=ov.querySelector("input,select,button,[tabindex]");if(f)f.focus({preventScroll:true})}},40)}
+    else if(ov._ret&&document.contains(ov._ret)&&ov._ret.focus){ov._ret.focus({preventScroll:true});ov._ret=null}
+  }).observe(ov,{attributes:true,attributeFilter:["hidden"]})}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){const o=[...document.querySelectorAll(".ov")].reverse().find(x=>!x.hidden);if(o){o.hidden=true;e.preventDefault()}return}
+  if((e.key==="Enter"||e.key===" ")&&document.activeElement&&document.activeElement.id==="flCard"){e.preventDefault();FL.flip=!FL.flip;renderFlash();const c=$("#flCard");if(c)c.focus()}
+});
 renderTabs();renderHome();
 // 학년 드롭다운(오늘·학습·변경 창) · 한자 찾기 입력
 document.addEventListener("change",e=>{if(e.target.classList.contains("gsel")){UI.g=+e.target.value;saveUI();renderTabs();if(!drillOn())renderHome()}});
 $("#sInp").addEventListener("input",runSearch);
 
 fetch("kanji.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(a=>{
+  // 데이터 형식 검사 (B05): [한자, 학년, …] 배열이어야 함. 아니면 오류 화면으로
+  if(!Array.isArray(a)||a.length<100||!a.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&typeof x[1]==="number"))throw new Error("format");
   KAN=a.map(x=>({c:x[0],g:x[1],n:x[3],on:x[4]||[],kun:x[5]||[],hun:x[7]||"",eo:x[8]||[],ek:x[9]||[],s:x[10]||[]}));
   KAN.forEach(k=>{BY[k.c]=k});buildPools();
   if(SH&&SH.lv!==2){SH.ink={};SH.lv=2;SH.pg=0}   // 세로쓰기 때 쓴 글씨는 자리가 안 맞아 지움
-  if(!SH||!SH.items||!MODES.includes(SH.m)||!GR.some(x=>x.g===SH.g)||SH.items.some(w=>!R(w,SH.m)))SH=null;else SH.loading=false;
+  // いろいろ·★복습 시트는 학년이 0이라 학년 검사에서 빼야 복원됨 (B01)
+  const gradeOk=SH&&(SH.m==="i"||SH.g===0||GR.some(x=>x.g===SH.g));
+  if(!SH||!SH.items||!MODES.includes(SH.m)||!gradeOk||SH.items.some(w=>!R(w,SH.m))){if(SH&&!SH.done)LSset("kd_sheet_broken",SH);SH=null}else SH.loading=false;
   render();   // 앱은 홈에서 시작
   if(db&&needPush){needPush=false;pushDb(new Set(DOCG))}
-}).catch(()=>{$("#sheet").innerHTML=`<div class="empty"><div class="ja">漢字を ひらけません</div>한자 데이터를 불러오지 못했어요. 새로고침해 보세요.</div>`});
+}).catch(e=>{KERR=String(e&&e.message||e);$("#sheet").innerHTML=`<div class="empty"><div class="ja">漢字を ひらけません</div>한자 데이터를 불러오지 못했어요.</div>`;renderHome()});
 initDb();
 // 함께 넣어 둔 예문(sent.json)이 있으면 합침 — Claude 밖(아이패드 앱)에서 쓰는 용도
 fetch("sent.json").then(r=>r.ok?r.json():null).then(o=>{if(!o||typeof o!=="object")return;let n=0;
