@@ -12,16 +12,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Maru+Gothic:wght@500;700&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Serif+JP:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* Layout: 일본 초등 한자 드릴 책 한 쪽 — 위에 학년 색 인덱스 탭, 오른쪽 세로 지시문, 오른쪽부터 세로 문제 칸, 아래 학습일·タイムアタック·正答数, 왼쪽 がんばりメーター, 답은 朱書き */
 :root{
-  --desk:#F2EFE9; --paper:#FFFFFF; --ink:#26221E; --sub:#6E675E; --line:#B9B1A6; --faint:#E6E0D6;
+  --desk:#F3F1EA; --paper:#FFFFFF; --ink:#2B2A26; --sub:#7C796F; --line:#CFCBBF; --faint:#E5E1D7;
   --red:#D7332A; --red-bg:#FCE6E3; --on-g:#FFFFFF;
   --g1:#E0628F; --g2:#2FA69A; --g3:#E98422; --g4:#6FA829; --g5:#4581CC; --g6:#9461C4; --g8:#55607A; --g0:#D7332A;
   --f-ja:"Klee One","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
-  --f-head:"Zen Maru Gothic","Gowun Dodum","Hiragino Maru Gothic ProN",system-ui,sans-serif;
-  --f-ui:"Gowun Dodum","Zen Maru Gothic","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-head:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-ui:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --cw:58px; --ch:340px; --bx:36px; --qf:23px;
   --g:var(--g3);
 }
@@ -402,26 +403,159 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:10px;font-size:14px;z-index:20;max-width:calc(100% - 32px);text-align:center}
 @media (max-width:480px){h1{font-size:19px}.tab{padding:5px 1px 4px;font-size:13px}.modes .ja{font-size:13.5px}.shead{width:78px}.tab .cnt{display:none}.go{min-height:46px;padding:0 16px;font-size:16px}.tb{padding:0 10px}.tb .lb{display:none}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== KANJI NOTE: 정갈한 학습 노트풍 앱 화면 ===== */
+:root{--f-serif:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;--deep:#33453A;--sage:#E6E6DA;--olive:#7C896A;--hair:color-mix(in srgb,var(--ink) 11%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--deep:#B7CDB9;--sage:#262A24;--olive:#9DAA8A}}
+body:not(.drilling){padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.views[hidden]{display:none}
+.view{display:flex;flex-direction:column;gap:30px;padding:28px clamp(4px,2.5vw,28px) 24px;max-width:860px;width:100%;margin:0 auto}
+.view[hidden]{display:none}
+.vh{display:flex;align-items:flex-start;gap:16px}
+.kick{font-family:var(--f-ui);font-size:12px;letter-spacing:.32em;color:var(--sub);margin-bottom:6px}
+.vt{margin:0;font-family:var(--f-serif);font-weight:500;font-size:36px;line-height:1.2;letter-spacing:.06em}
+.vko{font-family:var(--f-ui);font-size:16px;font-weight:500;color:var(--sub);letter-spacing:0;margin-left:6px}
+.vsub{margin-top:8px;font-size:15px;color:var(--sub);letter-spacing:.02em}
+.srch{margin-left:auto;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center;color:var(--ink);flex:none}
+.srch svg,.tab2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* 이번 주 */
+.wkline{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:2px 0 16px;border-bottom:1px solid var(--hair);margin-top:-8px}
+.wday{display:flex;flex-direction:column;align-items:center;gap:6px}
+.wday span{font-family:var(--f-serif);font-size:13px;color:var(--sub)}
+.wday b{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-family:var(--f-ui);font-weight:500;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+.wday.today b{background:var(--deep);color:var(--paper);font-weight:700}
+.wday i{width:5px;height:5px;border-radius:50%}
+.wday.on i{background:var(--deep)}
+/* 오늘의 학습 */
+.todaybox{display:flex;flex-direction:column;gap:10px}
+.lab{font-family:var(--f-serif);font-size:13px;letter-spacing:.24em;color:var(--sub)}
+.tcard{position:relative;overflow:hidden;background:var(--sage);border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;gap:4px}
+.tglyph{position:absolute;right:24px;top:4px;font-family:var(--f-serif);font-weight:500;font-size:104px;line-height:1.1;color:color-mix(in srgb,var(--deep) 26%,transparent);pointer-events:none}
+.tsel{font-size:14px;color:var(--sub);position:relative}
+.gsel{appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:10px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%2386837A' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center/11px;padding:0 38px 0 16px;min-height:52px;font-family:var(--f-ui);font-size:17px;font-weight:600;color:var(--ink)}
+.gsel.mini{border:0;background-color:transparent;padding:0 20px 0 0;min-height:32px;font-size:14px;font-weight:500;color:var(--sub);background-position:right 2px center}
+.pickb .gsel{width:100%}
+.tname{font-family:var(--f-serif);font-weight:700;font-size:32px;line-height:1.3;position:relative}
+.tmeta{font-size:15px;color:var(--sub);position:relative}
+.tbtns{display:flex;align-items:center;gap:16px;margin-top:16px;position:relative}
+.pbtn{flex:1;max-width:460px;min-height:58px;border:0;border-radius:12px;background:var(--deep);color:var(--paper);font-family:var(--f-ui);font-weight:600;font-size:18px;letter-spacing:.02em}
+.pbtn span{margin-left:10px}
+.lnk2{border:0;background:none;color:var(--sub);font-size:15px;padding:10px 6px;min-height:44px}
+.lnk2.sm{min-height:auto;padding:0 2px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+/* 섹션 */
+.tsec{display:flex;flex-direction:column;gap:12px}
+.sh2{display:flex;align-items:baseline;gap:10px}
+.sh2 h2{margin:0;font-family:var(--f-ui);font-weight:700;font-size:20px}
+.sh2 .ja{font-family:var(--f-serif);font-size:13px;letter-spacing:.2em;color:var(--sub)}
+.sh2 .more{margin-left:auto;border:0;background:none;color:var(--sub);font-size:14px;padding:8px 0}
+.rowc{display:flex;align-items:center;gap:14px;background:var(--paper);border:1px solid var(--faint);border-radius:12px;padding:16px 18px;text-align:left;color:var(--ink);min-height:72px;width:100%}
+.rowc .rt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.rowc b{font-weight:700;font-size:17px} .rowc small{font-size:13.5px;color:var(--sub)}
+.rowc .rn{font-weight:500;font-size:22px;font-variant-numeric:tabular-nums}
+.chv{color:var(--sub);font-size:22px}
+.prow2{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;gap:12px}
+.prow2.sub{font-size:13.5px;color:var(--sub)}
+.nm{font-variant-numeric:tabular-nums;color:var(--sub)}
+.bar2{display:block;height:4px;border-radius:2px;background:var(--faint);position:relative;overflow:hidden}
+.bar2 i{position:absolute;inset:0 auto 0 0;background:var(--olive);border-radius:2px}
+/* 학습 */
+#lBody{display:flex;flex-direction:column;gap:28px}
+.lset{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg2 button{border:0;background:transparent;min-height:50px;padding:0 18px;font-size:15px;color:var(--sub)}
+.seg2 button[aria-pressed="true"]{background:var(--deep);color:var(--paper)}
+.chip2{border:1px solid var(--line);border-radius:10px;background:transparent;min-height:50px;padding:0 16px;font-size:15px;color:var(--sub)}
+.chip2[aria-pressed="true"]{border-color:var(--deep);color:var(--deep);font-weight:600}
+.lcore{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:-14px}
+.core{border:0;background:var(--sage);border-radius:16px;text-align:left;padding:20px 22px;display:flex;flex-direction:column;gap:2px;color:var(--ink);min-height:196px}
+.core .kg{font-family:var(--f-serif);font-weight:500;font-size:60px;line-height:1.1;color:var(--deep)}
+.core .kn{font-family:var(--f-serif);font-weight:700;font-size:26px;margin-top:8px}
+.core .kd{font-size:14.5px;color:var(--sub)}
+.core .pl{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:14px;font-size:13.5px}
+.core .pl .bar2{flex:1}
+.core.cur{box-shadow:inset 0 0 0 2px var(--deep)}
+.llist{display:flex;flex-direction:column;margin-top:-14px}
+.lrow2{display:grid;grid-template-columns:44px minmax(0,1fr) auto 18px;align-items:center;gap:14px;border:0;border-bottom:1px solid var(--hair);background:none;padding:14px 2px;text-align:left;color:var(--ink);min-height:70px;width:100%}
+.lrow2:first-child{border-top:1px solid var(--hair)}
+.lrow2 .kg{font-family:var(--f-serif);font-weight:500;font-size:28px;color:var(--deep);text-align:center}
+.lrow2 .kg.sm{font-size:20px;text-align:left;white-space:nowrap}
+.lrow2 .tx{display:flex;flex-direction:column;min-width:0}
+.lrow2 .kn{font-family:var(--f-serif);font-weight:700;font-size:19px} .lrow2 .kd{font-size:13.5px;color:var(--sub)}
+.lrow2.cur .kn::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--deep);margin-left:8px;vertical-align:middle}
+.lrow2.static{grid-template-columns:minmax(120px,auto) minmax(0,1fr) 0 44px}
+.hint2{margin:0;font-size:13.5px;color:var(--sub)}
+/* 복습 */
+#rTop{display:flex;flex-direction:column;gap:30px}
+.rbig{display:flex;align-items:center;gap:18px}
+.bignum{font-family:var(--f-ui);font-weight:300;font-size:64px;line-height:1;font-variant-numeric:tabular-nums;color:var(--deep)}
+.rbig>span:last-child{font-size:17px;font-weight:600;line-height:1.45} .rbig small{font-size:13.5px;color:var(--sub);font-weight:400}
+#vReview .colv{margin-top:-18px}
+/* 기록 */
+.vrec{grid-template-columns:1fr}
+.vrec .panel{background:transparent;border:0;border-top:1px solid var(--hair);border-radius:0;padding:18px 0 0}
+.vrec .panel h2{font-family:var(--f-ui);font-size:20px}
+.vrec .cd{background:transparent}
+.vrec .cd.on{background:var(--sage)}
+.vrec .stamp{background:var(--deep);color:var(--paper)}
+.vrec .cd.today{box-shadow:inset 0 0 0 1.5px var(--deep)}
+/* 아래 탭 · 가로 화면은 왼쪽 사이드바 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:color-mix(in srgb,var(--desk) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--hair);padding:6px max(12px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+body.drilling .tabbar{display:none}
+.tbseal{display:none}
+.tab2{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;color:var(--sub);font-size:12.5px}
+.tab2[aria-current="page"]{color:var(--ink);font-weight:700}
+.tab2[aria-current="page"] svg{stroke-width:2.1}
+@media (min-width:1000px) and (orientation:landscape){
+  .tabbar{top:0;right:auto;width:92px;grid-template-columns:none;grid-auto-rows:min-content;align-content:start;gap:10px;border-top:0;border-right:1px solid var(--hair);padding:22px 8px}
+  .tbseal{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 18px;border-radius:12px;background:var(--deep);color:var(--paper);font-family:var(--f-serif);font-size:24px}
+  body:not(.drilling){padding-left:calc(92px + 24px);padding-bottom:24px}
+  .view{max-width:1000px}
+  #vToday{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:40px;row-gap:30px;align-items:start}
+  #vToday>.vh,#vToday>.wkline{grid-column:1/-1}
+  #vToday>.todaybox{grid-row:span 2}
+}
+/* 한자 찾기 */
+.sinp{width:100%;min-height:54px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:0 16px;font:inherit;font-size:18px;color:var(--ink)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.sk{border:1px solid var(--faint);background:var(--paper);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:84px;color:var(--ink)}
+.sk .ja{font-family:var(--f-serif);font-size:32px;line-height:1.2}
+.sk small{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#sDet:empty{display:none}
+/* 시트·창의 버튼도 같은 톤 */
+.homeb{border-color:var(--deep);color:var(--deep);box-shadow:none}
+.go{background:var(--deep);color:var(--paper)}
 </style>
 
 <div class="wrap">
-  <!-- 홈: 오늘 할 일 · 고르기 · ★ 복습 -->
-  <section class="home" id="home" aria-label="홈">
-    <header class="htop">
-      <div class="seal" aria-hidden="true">漢</div>
-      <div class="hname"><h1>漢字ドリル</h1><div class="hdate" id="hdate"></div></div>
-      <div class="hstk" id="hstk"></div>
-    </header>
-    <div class="gchips" id="gchips"></div>
-    <div class="tgrid" id="tgrid"></div>
-    <div class="hsec">
-      <div class="tiles">
-        <button class="tile" id="colBtn" style="--tc:#E9A21A"><span class="tg">★</span><span class="tx"><b>복습</b><small id="tCol"></small></span><span class="chev">›</span></button>
-        <button class="tile" id="recBtn" style="--tc:#3A9A5B"><span class="tg">暦</span><span class="tx"><b>달력·기록</b><small id="tRec"></small></span><span class="chev">›</span></button>
+  <!-- 앱 화면: 오늘 · 학습 · 복습 · 기록 (아래 탭, 가로 화면은 왼쪽 사이드바) -->
+  <section class="views" id="home" aria-label="홈">
+    <section class="view" id="vToday">
+      <header class="vh"><div><div class="kick">KANJI NOTE</div><h1 class="vt">漢字ドリル</h1><div class="vsub" id="tDate"></div></div>
+        <button class="srch" data-search aria-label="한자 찾기"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button></header>
+      <div class="wkline" id="tWeek"></div>
+      <div class="todaybox">
+        <div class="lab">今日の学習</div>
+        <section class="tcard" id="tMain"></section>
       </div>
-    </div>
-    <div class="hero" id="hgo"></div>
-    <div class="wk" id="week"></div>
+      <section class="tsec" id="tReview"></section>
+      <section class="tsec" id="tStats"></section>
+    </section>
+    <section class="view" id="vLearn" hidden>
+      <header class="vh"><div><div class="kick">DRILL</div><h1 class="vt">学習 <span class="vko">학습</span></h1></div>
+        <button class="srch" data-search aria-label="한자 찾기"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button></header>
+      <div id="lBody"></div>
+    </section>
+    <section class="view" id="vReview" hidden>
+      <header class="vh"><div><div class="kick">REVIEW</div><h1 class="vt">復習 <span class="vko">복습</span></h1></div>
+        <button class="srch" data-search aria-label="한자 찾기"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button></header>
+      <div id="rTop"></div>
+      <div class="colv" id="colView"></div>
+    </section>
+    <section class="view" id="vRec" hidden>
+      <header class="vh"><div><div class="kick">RECORD</div><h1 class="vt">記録 <span class="vko">기록</span></h1></div>
+        <button class="srch" data-search aria-label="한자 찾기"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button></header>
+      <section class="rec vrec" id="rec"></section>
+    </section>
   </section>
 
   <!-- 시트: 한 장이 화면 한 면 -->
@@ -433,14 +567,22 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
   </section>
 </div>
 
+<nav class="tabbar" id="tabbar" aria-label="메뉴">
+  <div class="tbseal" aria-hidden="true">漢</div>
+  <button class="tab2" data-tab="today"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg><span>오늘</span></button>
+  <button class="tab2" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5v13"/></svg><span>학습</span></button>
+  <button class="tab2" data-tab="review"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg><span>복습</span></button>
+  <button class="tab2" data-tab="rec"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><span>기록</span></button>
+</nav>
+<div class="ov" id="searchOv" hidden><div class="ovb"><div class="ovh">한자 찾기<button class="tb ovx" data-close="searchOv">닫기</button></div>
+  <input class="sinp" id="sInp" type="search" placeholder="한자 · 읽기 · 뜻으로 찾기  (예: 山 / やま / 메)" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div id="sRes"></div><div class="memo" id="sDet"></div></div></div>
 <div class="ov" id="memoOv" hidden><div class="ovb"><div class="ovh">漢字メモ<button class="tb ovx" data-close="memoOv">닫기</button></div><div class="memo" id="memo"></div></div></div>
-<div class="ov" id="recOv" hidden><div class="ovb"><div class="ovh">달력·기록<button class="tb ovx" data-close="recOv">닫기</button></div><section class="rec" id="rec"></section></div></div>
-<div class="ov" id="colOv" hidden><div class="ovb"><div class="ovh">★ 복습<button class="tb ovx" data-close="colOv">닫기</button></div><div class="colv" id="colView"></div></div></div>
 <div class="ov" id="doneOv" hidden><div class="ovb small"><div id="doneView"></div></div></div>
 <div class="ov" id="flashOv" hidden><div class="ovb"><div class="ovh">★ 카드로 훑어보기<button class="tb ovx" data-close="flashOv">닫기</button></div><div id="flashView"></div></div></div>
 <div class="ov" id="pickOv" hidden><div class="ovb pickb"><div class="ovh">무엇을 풀까요?<button class="tb ovx" data-close="pickOv">닫기</button></div>
   <div class="hh">학년</div>
-  <nav class="tabs" id="tabs" aria-label="학년"></nav>
+  <select class="gsel" id="pickGrade" aria-label="학년"></select>
   <div class="hh">문제 유형</div>
   <div class="modes" id="modeSeg" role="group" aria-label="문제 종류">
     <button data-m="y"><span class="ja">読み取り</span><small>읽기</small></button>
@@ -456,8 +598,8 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
       <button id="n10" data-n="10">10問</button>
       <button id="n20" data-n="20">20問</button>
     </div>
-    <button class="chip" id="sentBtn" aria-pressed="true">例文 넣기</button>
-    <button class="chip" id="glossBtn" aria-pressed="false">뜻 보기</button>
+    <button class="chip" data-opt="sent" aria-pressed="true">例文 넣기</button>
+    <button class="chip" data-opt="gloss" aria-pressed="false">뜻 보기</button>
   </div>
   <button class="go pgo" id="pickGo">이걸로 시작하기</button>
 </div></div>
@@ -465,7 +607,7 @@ body.finger .q :is(.bx,.az,.run){touch-action:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-03.1";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-03.2";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -874,43 +1016,100 @@ function newSheet(fromCol,keys,mode){
 }
 /* ---------- 홈 ↔ 시트 ---------- */
 const drillOn=()=>!$("#drill").hidden;
-function showDrill(){$("#home").hidden=true;$("#drill").hidden=false;window.scrollTo({top:0});render()}
-function showHome(){$("#drill").hidden=true;$("#home").hidden=false;window.scrollTo({top:0});renderTabs();renderHome()}
+function showDrill(){$("#home").hidden=true;$("#drill").hidden=false;document.body.classList.add("drilling");window.scrollTo({top:0});render()}
+function showHome(){$("#drill").hidden=true;$("#home").hidden=false;document.body.classList.remove("drilling");window.scrollTo({top:0});renderTabs();renderHome()}
 const inProg=()=>!!(SH&&SH.items&&SH.items.length&&!SH.done&&(SH.t0||SH.rev||Object.keys(SH.ink||{}).length));
 function dayMap(){const by={};for(const h of H){(by[h.d]=by[h.d]||{n:0}).n++}return by}
 function streakN(by){let s=0;const c=new Date();if(!by[today()])c.setDate(c.getDate()-1);while(by[ymd(c)]){s++;c.setDate(c.getDate()-1)}return s}
+/* ---------- 앱 화면: 오늘 · 학습 · 복습 · 기록 ---------- */
+let TAB=LS("kd_tab")||"today";
+const KGN=g=>g===8?"중학교":`초등 ${g}학년`;
+function setTab(t){TAB=t;LSset("kd_tab",t);if(!drillOn())renderHome();window.scrollTo({top:0})}
 function renderHome(){
-  const d=new Date(),by=dayMap(),st=streakN(by),todayN=(by[today()]||{n:0}).n;
-  $("#hdate").textContent=`${d.getMonth()+1}月${d.getDate()}日(${"日月火水木金土"[d.getDay()]}) · 오늘 ${todayN}장`;
-  $("#hstk").textContent=st?`연속 ${st}일`:"";
-  // 이번 주(월~일): 작은 동그라미 한 줄
+  const V={today:"vToday",learn:"vLearn",review:"vReview",rec:"vRec"};if(!V[TAB])TAB="today";
+  for(const t in V)$("#"+V[t]).hidden=TAB!==t;
+  for(const b of document.querySelectorAll(".tab2"))b.setAttribute("aria-current",b.dataset.tab===TAB?"page":"false");
+  if(TAB==="today")renderToday();else if(TAB==="learn")renderLearn();else if(TAB==="review")renderReviewTab();else{calM=null;renderRec()}
+}
+const learnedN=(m,g)=>{let c=0;for(const k in P[m]){const r=P[m][k];if(r&&r[0]>0&&(m==="i"||recG(m,k)===g))c++}return c};
+const totN=(m,g)=>m==="i"?Object.keys(IBY).length:(KAN?srcFor(g,m).length:0);
+// 오늘
+function renderToday(){
+  const d=new Date(),by=dayMap(),st=streakN(by),todayN=(by[today()]||{n:0}).n,goal=UI.goal||2;
+  $("#tDate").textContent=`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日　${"日月火水木金土"[d.getDay()]}曜日`;
   const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));
-  let w=`<span class="wkl">이번 주</span>`,wd=0,ws=0;
-  for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const k=ymd(x),r=by[k];if(r){wd++;ws+=r.n}
-    w+=`<span class="wd2${r?" on":""}${k===today()?" today":""}" title="${x.getMonth()+1}/${x.getDate()}${r?` · ${r.n}장`:""}">${r?"✓":"월화수목금토일"[i]}</span>`}
-  $("#week").innerHTML=w+`<span class="wks"><b>${wd}</b>/7일 · ${ws}장</span>`;
-  // 오늘의 시트: 시작하기 + 바꾸기 · 오른쪽에 오늘 목표 링
-  const goal=UI.goal||2,gp=Math.min(100,Math.round(100*todayN/goal));
-  const ring=`<button class="ring" id="goalBtn" style="--p:${gp}" aria-label="오늘 목표 ${goal}장 · 눌러서 바꾸기"><span class="ri"><b>${todayN}</b><small>/${goal}장</small></span></button>`;
-  const sel=`<b>${esc(GNAME(UI.g))}</b> · ${esc(MNAME[UI.m])} · ${UI.n}問`;
-  $("#hgo").innerHTML=!KAN?`<div class="hl">漢字を ひらいています…</div>`:inProg()
-    ?`<div class="htxt"><div class="hl">이어서 하기</div><div class="hsel"><b>${esc(sheetName(SH))}</b> · ${esc(MNAME[SH.m])} · ${SH.n}問${SH.rev?" · 답 확인 중":""}</div></div>${ring}
-      <div class="hbtns"><button class="hbig" id="goCont">이어서 풀기 ›</button><button class="hchg" id="goStart">새 시트</button></div>`
-    :`<div class="htxt"><div class="hl">${todayN>=goal?"오늘 목표 달성! 한 장 더?":todayN?"한 장 더":"오늘의 시트"}</div><div class="hsel">${sel}</div></div>${ring}
-      <div class="hbtns"><button class="hbig" id="goStart">시작하기 ›</button><button class="hchg" id="pickBtn">바꾸기</button></div>`;
-  // 학년 · 문제 유형 메뉴(보이게)
-  $("#gchips").innerHTML=GR.map(x=>`<button class="gch" data-hg="${x.g}" style="--tc:var(--g${x.g})" aria-pressed="${UI.g===x.g}">${esc(x.n)}</button>`).join("");
-  // 유형 카드: 고유 색 · 큰 한자 아이콘 · 이 학년에서 맞혀 본 만큼 진행 막대
-  const learned=m=>{let c=0;for(const k in P[m]){const r=P[m][k];if(r&&r[0]>0&&(m==="i"||recG(m,k)===UI.g))c++}return c};
-  const card=(m,tot,id)=>{const L=KAN?learned(m):0,pc=tot?Math.min(100,Math.round(100*L/tot)):0,T=TYPES[m];
-    return `<button class="tt${UI.m===m?" cur":""}" ${id?`id="${id}"`:`data-ht="${m}"`} style="--tc:${T.c}"><span class="tg">${T.g}</span>
-      <span class="tn">${MNAME[m]}</span><span class="tk">${T.k}</span>
-      <span class="tp"><i style="width:${pc}%"></i></span><span class="tpn">${L} / ${tot}</span></button>`};
-  $("#tgrid").innerHTML=["y","k","o","d","a","j"].map(m=>card(m,KAN?srcFor(UI.g,m).length:0)).join("")+card("i",Object.keys(IBY).length,"iroBtn");
-  const n=colN();
-  $("#tCol").textContent=n?`모아둔 ${n}개`:"☆을 누르면 모여요";
-  const mo=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
-  $("#tRec").textContent=`이번 달 ${Object.keys(by).filter(k=>k.startsWith(mo)).length}일 공부`;
+  let w="",wd=0;
+  for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const k=ymd(x),r=by[k];if(r)wd++;
+    w+=`<div class="wday${r?" on":""}${k===today()?" today":""}"><span>${"月火水木金土日"[i]}</span><b>${x.getDate()}</b><i></i></div>`}
+  $("#tWeek").innerHTML=w;
+  // 오늘의 학습: 가장 크게, 한 번 눌러 시작
+  if(!KAN){$("#tMain").innerHTML=`<div class="tmeta">漢字を ひらいています…</div>`}
+  else if(inProg()){const m=SH.m;
+    $("#tMain").innerHTML=`<div class="tglyph" aria-hidden="true">${(TYPES[m]||TYPES.y).g}</div>
+      <div class="tsel">${esc(SH.m==="i"?"いろいろ":SH.col?"★ 복습":KGN(SH.g))} · 이어서 하기</div>
+      <div class="tname">${esc(m==="i"?iroName(SH.ic):MNAME[m])}</div>
+      <div class="tmeta">${SH.n}문제 · ${SH.rev?"답 확인 중":"쓰던 시트가 있어요"}${PG.pages>1?"":""}</div>
+      <div class="tbtns"><button class="pbtn" id="goCont">이어서 풀기 <span aria-hidden="true">→</span></button><button class="lnk2" id="goStart">새 시트</button></div>`}
+  else{const m=UI.m;
+    $("#tMain").innerHTML=`<div class="tglyph" aria-hidden="true">${TYPES[m].g}</div>
+      <label class="tsel"><select class="gsel mini" aria-label="학년">${GR.map(x=>`<option value="${x.g}"${UI.g===x.g?" selected":""}>${KGN(x.g)}</option>`).join("")}</select></label>
+      <div class="tname">${esc(MNAME[m])}</div>
+      <div class="tmeta">${UI.n}문제 · ${esc(TYPES[m].k)} 훈련</div>
+      <div class="tbtns"><button class="pbtn" id="goStart">${todayN>=goal?"한 장 더 공부하기":"오늘 공부 시작하기"} <span aria-hidden="true">→</span></button><button class="lnk2" id="pickBtn">변경</button></div>`}
+  // 복습하기
+  const n=colN(),cm={};for(const m of MODES)cm[m]=Object.keys(COL[m]).length;
+  const topM=MODES.slice().sort((a,b)=>cm[b]-cm[a])[0];
+  $("#tReview").innerHTML=`<div class="sh2"><h2>복습하기</h2></div>
+    <button class="rowc" ${n?`data-colsheet="${topM}"`:`data-tab="review"`}><span class="rt"><b>오답 노트</b><small>${n?`다시 확인할 문제 · ${esc(MNAME[topM])}부터`:"시트에서 ☆을 누르면 여기에 모여요"}</small></span><span class="rn">${n}問</span><span class="chv">›</span></button>`;
+  // 나의 학습 기록
+  const L=learnedN(UI.m,UI.g),T=totN(UI.m,UI.g),pc=T?Math.min(100,Math.round(100*L/T)):0;
+  $("#tStats").innerHTML=`<div class="sh2"><h2>나의 학습 기록</h2><button class="more" data-tab="rec">전체 보기 ›</button></div>
+    <div class="prow2"><span>${esc(KGN(UI.g).replace("초등 ",""))} · ${esc(TYPES[UI.m].k)}</span><span class="nm">${L} / ${T}</span></div>
+    <div class="bar2"><i style="width:${pc}%"></i></div>
+    <div class="prow2 sub"><span>연속 학습 ${st}일 · 오늘 ${todayN} / ${goal}장 <button class="lnk2 sm" id="goalBtn">목표</button></span><span>이번 주 ${wd} / 7일</span></div>`;
+}
+// 학습: 학년 드롭다운 · 핵심 두 가지(읽기·쓰기) 크게 · 나머지는 목록
+function renderLearn(){
+  const g=UI.g,cur=m=>UI.m===m?" cur":"";
+  const prog=m=>{const L=learnedN(m,g),T=totN(m,g),pc=T?Math.min(100,Math.round(100*L/T)):0;return{L,T,pc}};
+  const core=m=>{const p=prog(m);return `<button class="core${cur(m)}" data-ht="${m}"><span class="kg">${TYPES[m].g}</span><span class="kn">${MNAME[m]}</span><span class="kd">${esc(TYPES[m].k)}</span>
+    <span class="pl"><span class="bar2"><i style="width:${p.pc}%"></i></span><span class="nm">${p.L} / ${p.T}</span></span></button>`};
+  const row=(m,id)=>{const p=prog(m);return `<button class="lrow2${cur(m)}" ${id?`id="${id}"`:`data-ht="${m}"`}><span class="kg">${TYPES[m].g}</span>
+    <span class="tx"><span class="kn">${MNAME[m]}</span><span class="kd">${esc(TYPES[m].k)}</span></span><span class="nm">${p.L} / ${p.T}</span><span class="chv">›</span></button>`};
+  $("#lBody").innerHTML=`<div class="lset"><select class="gsel" aria-label="학년">${GR.map(x=>`<option value="${x.g}"${g===x.g?" selected":""}>${KGN(x.g)}</option>`).join("")}</select>
+      <div class="seg2">${[10,20].map(n=>`<button data-n="${n}" aria-pressed="${UI.n===n}">${n}問</button>`).join("")}</div>
+      <button class="chip2" data-opt="sent" aria-pressed="${!!UI.sent}">例文</button></div>
+    <div class="sh2"><h2>읽고 쓰기</h2><span class="ja">読み書き</span></div>
+    <div class="lcore">${core("y")}${core("k")}</div>
+    <div class="sh2"><h2>한자 활용</h2><span class="ja">応用</span></div>
+    <div class="llist">${["o","d","a","j"].map(m=>row(m)).join("")}${row("i","iroBtn")}</div>
+    <p class="hint2">누르면 바로 시트가 시작돼요.</p>`;
+}
+// 복습: 오답 노트 · 유형별 복습 시트 · 자주 틀린 한자 · 모아둔 카드
+function renderReviewTab(){
+  const n=colN(),cm={};for(const m of MODES)cm[m]=Object.keys(COL[m]).length;
+  const weak=[];for(const m of MODES)for(const k in P[m]){const r=P[m][k];if(r&&r[1]>0&&colItem(m,k))weak.push({m,k,ng:r[1],ok:r[0]})}
+  weak.sort((a,b)=>b.ng-a.ng||a.ok-b.ok);
+  $("#rTop").innerHTML=`<div class="rbig"><span class="bignum">${n}</span><span>다시 볼 문제<br><small>복습 시트에서 맞힌 건 ★를 끄면 졸업해요</small></span></div>
+    ${n?`<div class="sh2"><h2>복습 시트</h2></div><div class="llist">${MODES.filter(m=>cm[m]).map(m=>`<button class="lrow2" data-colsheet="${m}"><span class="kg">${(TYPES[m]||TYPES.y).g}</span><span class="tx"><span class="kn">${MNAME[m]}</span><span class="kd">모아둔 문제로 한 장</span></span><span class="nm">${cm[m]}問</span><span class="chv">›</span></button>`).join("")}
+      <button class="lrow2" data-flash="all"><span class="kg">札</span><span class="tx"><span class="kn">카드로 훑어보기</span><span class="kd">한 장씩 넘기며 읽기·뜻 확인</span></span><span class="nm">${n}장</span><span class="chv">›</span></button></div>`:""}
+    ${weak.length?`<div class="sh2"><h2>자주 틀린 한자</h2><span class="ja">弱点</span></div><div class="llist">${weak.slice(0,8).map(w=>{const f=colInfo(w.m,w.k),on=!!COL[w.m][w.k];
+      return `<div class="lrow2 static"><span class="kg sm">${f.plain}</span><span class="tx"><span class="kd">${MNAME[w.m]} · 다시 본 횟수 ${w.ng}번</span></span><span></span><button class="star${on?" on":""}" data-wstar="${w.m}|${esc(w.k)}" aria-pressed="${on}" aria-label="모아두기">${on?"★":"☆"}</button></div>`}).join("")}</div>`:""}
+    <div class="sh2"><h2>모아둔 한자</h2><span class="ja">ノート</span></div>`;
+  renderCol();
+}
+// 한자 찾기: 한자 · 읽기(ひらがな·カタカナ) · 한국어 뜻
+function runSearch(){
+  const q=$("#sInp").value.trim();const box=$("#sRes");$("#sDet").innerHTML="";
+  if(!q||!KAN){box.innerHTML=`<p class="hint2">찾고 싶은 한자, 읽는 법, 한국어 뜻을 써 보세요.</p>`;return}
+  const qh=k2h(q);let hit=[];
+  const ks=[...q].filter(c=>BY[c]);
+  if(ks.length)hit=[...new Set(ks)].map(c=>BY[c]);
+  else if(/^[ぁ-ゖァ-ヺー]+$/.test(q))hit=KAN.filter(k=>k.on.some(y=>k2h(y).startsWith(qh))||k.kun.some(y=>y.replace(/[.\-]/g,"").startsWith(qh)));
+  else hit=KAN.filter(k=>k.hun.includes(q));
+  hit=hit.slice(0,48);
+  box.innerHTML=hit.length?`<div class="sgrid">${hit.map(k=>`<button class="sk" data-sk="${esc(k.c)}"><span class="ja">${esc(k.c)}</span><small>${esc(k.hun)}</small></button>`).join("")}</div>`:`<p class="hint2">찾는 한자가 없어요.</p>`;
+  if(hit.length===1)$("#sDet").innerHTML=kcHtml(hit[0].c);
 }
 // 유형마다 고유 색과 아이콘 한자
 const TYPES={y:{g:"読",k:"읽기",c:"#2F7FD8"},k:{g:"書",k:"쓰기",c:"#E0662E"},o:{g:"送",k:"한자+오쿠리가나",c:"#8E5BD0"},d:{g:"分",k:"음독·훈독 구분",c:"#169C8A"},
@@ -1077,15 +1276,13 @@ const starN=()=>SH?SH.items.filter(raw=>{const q=R(raw,SH.m);return q&&COL[SH.m]
 const okCount=()=>SH&&SH.rev?SH.n-starN():null;
 
 function renderTabs(){
-  const cnt=g=>srcFor(g,UI.m).length;
-  $("#sentBtn").hidden=!WMODES.includes(UI.m);$("#glossBtn").hidden=!GLM.includes(UI.m);
-  $("#tabs").innerHTML=GR.map(x=>`<button class="tab" data-g="${x.g}" style="--tc:var(--g${x.g})" aria-pressed="${UI.g===x.g}">${esc(x.n)}${KAN?`<span class="cnt">${cnt(x.g)}</span>`:""}</button>`).join("");
+  // 「변경」 창: 학년은 드롭다운
+  const ps=$("#pickGrade");if(ps)ps.innerHTML=GR.map(x=>`<option value="${x.g}"${UI.g===x.g?" selected":""}>${KGN(x.g)}${KAN?` · ${srcFor(x.g,UI.m).length}`:""}</option>`).join("");
   document.documentElement.style.setProperty("--g",`var(--g${UI.g})`);
   for(const b of document.querySelectorAll("#modeSeg button"))b.setAttribute("aria-pressed",b.dataset.m===UI.m);
-  for(const b of document.querySelectorAll("#nSeg button"))b.setAttribute("aria-pressed",+b.dataset.n===UI.n);
-  $("#glossBtn").setAttribute("aria-pressed",!!UI.gl[UI.m]);
-  $("#sentBtn").setAttribute("aria-pressed",!!UI.sent);
-  updRecBtn();
+  for(const b of document.querySelectorAll("[data-n]"))b.setAttribute("aria-pressed",+b.dataset.n===UI.n);
+  for(const b of document.querySelectorAll('[data-opt="sent"]')){b.setAttribute("aria-pressed",!!UI.sent);b.hidden=!WMODES.includes(UI.m)&&b.closest("#pickOv")!==null}
+  for(const b of document.querySelectorAll('[data-opt="gloss"]')){b.setAttribute("aria-pressed",!!UI.gl[UI.m]);b.hidden=!GLM.includes(UI.m)}
 }
 const INSTR={
   y:`<span class="ul">　　</span>の漢字の読み方を書きましょう。`,
@@ -1244,7 +1441,10 @@ function renderMemo(){
   const q=R(SH.items[selIdx],SH.m);if(!q){el.innerHTML="";return}
   const ks=SH.m==="d"||SH.m==="s"?[q.c]:SH.m==="j"?[...new Set(q.bl.map(i=>q.e.w[i]))]:[...new Set(q.ws.flatMap(it=>[...it.w]).filter(c=>BY[c]))];
   const sentOf=it=>{if(!WMODES.includes(SH.m)||!SENT[it.w])return "";let o="",l=0;const s=SENT[it.w];s.replace(SRE,(mm,t,a,b,off)=>{o+=esc(s.slice(l,off));o+=t!==undefined?`<span class="tg"><ruby>${esc(t)}<rt>${esc(it.r)}</rt></ruby></span>`:`<ruby>${esc(a)}<rt>${esc(b)}</rt></ruby>`;l=off+mm.length;return mm});return `<div class="ms">${o+esc(s.slice(l))}</div>`};
-  el.innerHTML=q.ws.map(it=>`<div class="mw"><ruby>${esc(it.w)}<rt>${esc(it.r)}</rt></ruby><span class="ko">${esc(it.ko)}</span></div>${sentOf(it)}`).join("")+ks.map(c=>{
+  el.innerHTML=q.ws.map(it=>`<div class="mw"><ruby>${esc(it.w)}<rt>${esc(it.r)}</rt></ruby><span class="ko">${esc(it.ko)}</span></div>${sentOf(it)}`).join("")+ks.map(kcHtml).join("");
+}
+// 한자 한 글자 정보(뜻·학년·획수·음훈·획순) — 메모와 한자 찾기에서 함께 씀
+function kcHtml(c){{
     const k=BY[c];
     const frames=(k.s||[]).slice(0,30).map((d,i)=>{const m=/^[Mm]\s*([\d.]+)[,\s]*([\d.]+)/.exec(d);
       return `<svg viewBox="0 0 109 109" aria-hidden="true"><path class="gd" d="M54.5 2V107M2 54.5H107"/>${k.s.slice(0,i).map(x=>`<path class="sd" d="${esc(x)}"/>`).join("")}<path class="sn" d="${esc(d)}"/>${m?`<circle class="s0" cx="${m[1]}" cy="${m[2]}" r="5"/>`:""}</svg>`}).join("");
@@ -1253,7 +1453,7 @@ function renderMemo(){
       ${k.on.length?`<div class="yr"><b>音</b><span class="ja">${esc(k.on.join("・"))}</span></div>`:""}
       ${k.kun.length?`<div class="yr"><b>訓</b><span class="ja">${k.kun.map(kunHtml).join("・")}</span></div>`:""}
       ${frames?`<div class="so" aria-label="획순">${frames}</div>`:""}</div></div>`;
-  }).join("");
+  }
 }
 /* ---------- 학습 달력: 그날 공부했는지 · 시트 몇 장 ---------- */
 let calM=null;
@@ -1298,8 +1498,7 @@ function renderCol(){
   if(colF!=="all"&&!cnt[colF])colF="all";
   const list=all.filter(e=>colF==="all"||e.m===colF);
   const chips=["all",...MODES].filter(m=>m==="all"||cnt[m]).map(m=>`<button class="cf" data-cf="${m}" aria-pressed="${colF===m}">${m==="all"?"전체":MNAME[m]} <small>${cnt[m]||0}</small></button>`).join("");
-  const qs=MODES.filter(m=>cnt[m]).map(m=>`<button class="rbtn" data-colsheet="${m}">${MNAME[m]}<small>${cnt[m]}</small></button>`).join("");
-  $("#colView").innerHTML=`${all.length?`<div class="cq"><div class="ish">복습 시트 — 맞힌 건 ★를 끄면 졸업해요</div><div class="rbtns">${qs}<button class="rbtn fl" data-flash="all">카드로 훑어보기</button></div></div>`:""}<div class="cbar">${chips}<span class="sp"></span><button class="tb" id="colHide" aria-pressed="${colHide}">${colHide?"답 보이기":"답 가리기"}</button>${all.length?`<button class="tb" data-flash="${colF}">카드로 넘기기</button>`:""}${colF!=="all"?`<button class="go" data-colsheet="${colF}">이걸로 시트 만들기</button>`:""}</div>
+  $("#colView").innerHTML=`<div class="cbar">${chips}<span class="sp"></span><button class="tb" id="colHide" aria-pressed="${colHide}">${colHide?"답 보이기":"답 가리기"}</button>${all.length?`<button class="tb" data-flash="${colF}">카드로 넘기기</button>`:""}${colF!=="all"?`<button class="go" data-colsheet="${colF}">이걸로 시트 만들기</button>`:""}</div>
     ${colHide&&list.length?`<p class="note">카드를 누르면 읽기와 뜻이 보여요.</p>`:""}
     ${list.length?`<div class="clist${colHide?" colhide":""}">${list.map(colCard).join("")}</div>`:`<p class="note">아직 모아둔 한자가 없어요. 문제 줄의 ☆을 누르면 여기에 모여요.</p>`}`;
 }
@@ -1431,7 +1630,11 @@ document.addEventListener("click",e=>{
   const ov=e.target.closest(".ov");if(ov&&e.target===ov){ov.hidden=true;return}   // 창 바깥을 누르면 닫힘
   const t=e.target.closest("button,.q[data-i],.cc,#flCard");if(!t)return;
   if(t.classList.contains("cc")){if(colHide)t.classList.toggle("show");return}
-  if(t.id==="colBtn"){renderCol();$("#colOv").hidden=false;return}
+  if(t.dataset.tab){setTab(t.dataset.tab);return}
+  if(t.hasAttribute("data-search")){$("#searchOv").hidden=false;runSearch();setTimeout(()=>$("#sInp").focus(),50);return}
+  if(t.dataset.sk){$("#sDet").innerHTML=kcHtml(t.dataset.sk);$("#sDet").scrollIntoView({block:"nearest",behavior:"smooth"});return}
+  if(t.dataset.opt){if(t.dataset.opt==="sent")UI.sent=!UI.sent;else UI.gl[UI.m]=!UI.gl[UI.m];saveUI();renderTabs();if(!drillOn())renderHome();return}
+  if(t.dataset.wstar){const v=t.dataset.wstar,m=v[0],k=v.slice(2);if(COL[m][k])delete COL[m][k];else COL[m][k]=today();saveCol();renderReviewTab();return}
   if(t.dataset.cf){colF=t.dataset.cf;renderCol();return}
   if(t.id==="colHide"){colHide=!colHide;renderCol();return}
   if(t.dataset.calmove){calM.m+=+t.dataset.calmove;if(calM.m<0){calM.m=11;calM.y--}if(calM.m>11){calM.m=0;calM.y++}renderRec();return}
@@ -1443,7 +1646,7 @@ document.addEventListener("click",e=>{
     const sn=$("#starN");if(sn)sn.textContent=starN();
     toast(on?"모아뒀어요 · 「★ 모음」에서 볼 수 있어요":"모음에서 뺐어요");return}
   if(t.dataset.uncol){const v=t.dataset.uncol,m=v[0],k=v.slice(2);delete COL[m][k];saveCol();renderCol();if(SH&&SH.m===m&&SH.items.length)render();return}
-  if(t.dataset.colsheet){const m=t.dataset.colsheet;if(m!=="i"){UI.m=m;saveUI()}$("#colOv").hidden=true;if(newSheet(true,null,m))showDrill();else renderHome();return}
+  if(t.dataset.colsheet){const m=t.dataset.colsheet;if(m!=="i"){UI.m=m;saveUI()}if(newSheet(true,null,m))showDrill();else renderHome();return}
   if(t.dataset.iro){$("#iroOv").hidden=true;if(newIroSheet(t.dataset.iro))showDrill();return}
   if(t.id==="iroBtn"){renderIro();$("#iroOv").hidden=false;return}
   if(t.dataset.hg){UI.g=+t.dataset.hg;saveUI();renderTabs();renderHome();return}
@@ -1465,13 +1668,11 @@ document.addEventListener("click",e=>{
   if(t.id==="flPrev"){FL.i--;FL.flip=false;renderFlash();return}
   if(t.id==="flNext"||t.id==="flKeep"){if(FL.i<FL.list.length-1)FL.i++;else if(t.id==="flKeep")FL.i=0;FL.flip=false;renderFlash();return}
   if(t.id==="flGrad"){const e=FL.list[FL.i];if(e){delete COL[e.m][e.k];saveCol();FL.list.splice(FL.i,1);FL.flip=false;renderFlash();renderHome();toast("모음에서 뺐어요")}return}
-  if(t.id==="recBtn"){calM=null;renderRec();$("#recOv").hidden=false;return}
+  if(t.id==="recBtn"){setTab("rec");return}
   // 홈에서 고르기: 시트로 바로 넘어가지 않고 선택만 바꿈
   if(t.classList.contains("tab")){UI.g=+t.dataset.g;saveUI();renderTabs();renderHome();return}
   if(t.dataset.m){UI.m=t.dataset.m;saveUI();renderTabs();renderHome();return}
   if(t.dataset.n){UI.n=+t.dataset.n;saveUI();renderTabs();renderHome();return}
-  if(t.id==="glossBtn"){UI.gl[UI.m]=!UI.gl[UI.m];saveUI();renderTabs();return}
-  if(t.id==="sentBtn"){UI.sent=!UI.sent;saveUI();renderTabs();return}
   if(t.id==="nextBtn"){if(SH&&againSheet())window.scrollTo({top:0});else showHome();return}
   if(t.dataset.t){tool=t.dataset.t;renderTools();return}
   if(t.id==="undoBtn"){const i=undoStack.pop();if(i!=null&&SH.ink[i]&&SH.ink[i].length){SH.ink[i].pop();redrawCol(i);saveSheetSoon()}return}
@@ -1487,6 +1688,9 @@ window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{
   if((Math.abs(innerWidth-lastW)>40||Math.abs(innerHeight-lastH)>80)&&SH&&KAN){lastW=innerWidth;lastH=innerHeight;render()}},150)});
 document.body.classList.toggle("finger",finger);
 renderTabs();renderHome();
+// 학년 드롭다운(오늘·학습·변경 창) · 한자 찾기 입력
+document.addEventListener("change",e=>{if(e.target.classList.contains("gsel")){UI.g=+e.target.value;saveUI();renderTabs();if(!drillOn())renderHome()}});
+$("#sInp").addEventListener("input",runSearch);
 
 fetch("kanji.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(a=>{
   KAN=a.map(x=>({c:x[0],g:x[1],n:x[3],on:x[4]||[],kun:x[5]||[],hun:x[7]||"",eo:x[8]||[],ek:x[9]||[],s:x[10]||[]}));
