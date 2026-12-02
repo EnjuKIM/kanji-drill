@@ -594,6 +594,7 @@ body.drilling .tabbar{display:none}
 .ccw{font-family:var(--f-serif);font-weight:500}
 .ccr{color:var(--red)}
 .cf[aria-pressed="true"]{background:var(--deep);border-color:var(--deep)}
+.recfoot{padding:6px 0 4px}
 /* 복습 탭 접기 */
 .colv[hidden]{display:none}
 .sh2.fold{width:100%;border:0;background:none;padding:8px 0;color:var(--ink);text-align:left;min-height:48px;align-items:center}
@@ -692,7 +693,7 @@ body.drilling .tabbar{display:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-03.7";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-03.8";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -1693,12 +1694,10 @@ function renderRec(){
   const tot={},got={};
   for(const k of KAN){tot[k.g]=(tot[k.g]||0)+1;if(learned.has(k.c))got[k.g]=(got[k.g]||0)+1}
   const rows=GR.filter(x=>x.g).map(x=>{const t=tot[x.g]||0,g=got[x.g]||0;return `<div class="prow" style="--tc:var(--g${x.g})"><span class="gn">${x.n}</span><span class="pb"><i style="width:${t?Math.round(100*g/t):0}%"></i></span><span class="pn">${g} / ${t}자</span></div>`}).join("");
-  const hs=H.slice(-12).reverse().map(h=>`<div class="hrow" style="--tc:var(--g${h.g})"><span class="d">${esc(h.d.slice(5).replace("-","/"))}</span><span class="gn">${esc(GNAME(h.g))}</span><span>${MNAME[h.m]||""} ·${fmt(h.sec)}</span><span class="sc">${h.ok}/${h.n}</span></div>`).join("");
   el.innerHTML=`${calHtml()}
     <div class="panel"><h2>학년별로 맞혀 본 한자 <small>어느 유형이든 ★ 없이 한 번이라도</small></h2>${rows}</div>
-    <div class="panel"><h2>지난 시트 <small>${H.length}장</small></h2>${hs?`<div class="hist">${hs}</div>`:`<p class="note">아직 기록한 시트가 없어요. 「答え合わせ」 후 「기록하고 다음 시트」를 누르면 여기에 쌓여요.</p>`}
-      <p class="note">${dbState}</p><p class="note">획순 데이터: KanjiVG © Ulrich Apel (CC BY-SA 3.0) · 앱 버전 ${BUILD}</p></div>
-    ${bakPanel()}`;
+    ${bakPanel()}
+    <p class="note recfoot">${dbState} 지금까지 ${H.length}장 기록했어요.<br>획순 데이터: KanjiVG © Ulrich Apel (CC BY-SA 3.0) · 앱 버전 ${BUILD}</p>`;
 }
 
 /* ---------- 손글씨 ---------- */
