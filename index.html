@@ -524,6 +524,75 @@ body.drilling .tabbar{display:none}
 /* 시트·창의 버튼도 같은 톤 */
 .homeb{border-color:var(--deep);color:var(--deep);box-shadow:none}
 .go{background:var(--deep);color:var(--paper)}
+
+/* ===== 시트도 KANJI NOTE 톤으로 (풀이 방식은 그대로) ===== */
+.drill,.ov{--g:var(--deep);--red:#BE3A2A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .drill,:root:not([data-theme="light"]) .ov{--red:#F08A6F}}
+.drill .book{border:1px solid var(--faint);box-shadow:none;border-radius:14px}
+.drill .ptitle{border-bottom:1px solid var(--hair);padding:14px 20px;gap:16px}
+.drill .stage{background:transparent;color:var(--deep);padding:0;border-radius:0;font-family:var(--f-serif);gap:6px;align-items:baseline}
+.drill .stage small{font-size:11.5px;font-weight:500;letter-spacing:.2em;color:var(--sub)}
+.drill .stage b{font-size:22px;font-weight:700}
+.drill .instr{font-family:var(--f-serif);font-weight:500;font-size:17px;letter-spacing:.02em}
+.drill .instr .sq{border-width:1px}
+.drill .pmeta{font-family:var(--f-ui);font-size:13px;color:var(--sub)}
+.drill .q{border-bottom:1px solid var(--hair)}
+.drill .cue{border-right:1.5px solid color-mix(in srgb,var(--red) 32%,transparent)}
+.drill .q.blank::before{border-left-color:color-mix(in srgb,var(--red) 32%,transparent)}
+.drill .num{width:24px;height:24px;background:transparent;color:var(--deep);border:1px solid color-mix(in srgb,var(--deep) 40%,transparent);font-family:var(--f-ui);font-weight:600;font-size:12px}
+.drill .num::after{content:none}
+.drill .ct,.drill .lb2,.drill .jc,.drill .kn,.drill .big,.drill .furi{font-family:var(--f-serif);font-weight:500}
+.drill .ct rt{font-family:var(--f-serif);font-weight:400}
+.drill .ul{text-decoration-color:var(--deep);text-decoration-thickness:1.5px}
+.drill .gl{font-family:var(--f-ui)}
+.drill .bx{border-color:color-mix(in srgb,var(--ink) 65%,transparent);border-width:1.2px}
+.drill .az{border-left-color:color-mix(in srgb,var(--ink) 70%,transparent);border-right-color:color-mix(in srgb,var(--ink) 70%,transparent);border-width:1.2px}
+.drill .ks{border-color:var(--faint)}
+.drill .q.sel{background:color-mix(in srgb,var(--sage) 55%,transparent)}
+/* 아래 요약 칸 */
+.drill .sum{background:transparent;border-top:1px solid var(--hair);padding:12px 20px;gap:10px 24px}
+.drill .jl{font-family:var(--f-serif);font-weight:500;color:var(--sub);font-size:12px;letter-spacing:.14em}
+.drill .day{border:0;padding:0;font-family:var(--f-ui);font-weight:600;font-size:15px}
+.drill .watch{width:30px;height:30px;border-width:1.5px;font-size:10.5px;font-family:var(--f-ui)}
+.drill .watch::before{top:-5px;height:3px}
+.drill .time{font-family:var(--f-ui);font-size:17px;font-weight:600}
+.drill .sbox{border:0;min-width:0;height:auto;padding:0 2px;font-family:var(--f-ui);font-size:22px;font-weight:600;color:var(--deep)}
+.drill .stip{font-size:13.5px}
+.drill .pen2{color:var(--deep)}
+/* 도구 줄 */
+.drill .tools{border-top:1px solid var(--hair);padding-top:10px}
+.drill .tb{border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.drill .tb[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:var(--paper)}
+.drill .tb.warn{border-color:var(--red);color:var(--red)}
+.drill .go{border-radius:12px;min-height:56px;font-family:var(--f-ui);font-weight:600;font-size:17px;padding:0 26px}
+.drill .homeb{border-width:1.5px;background:transparent}
+.drill .pager{font-family:var(--f-ui);font-weight:600}
+.star.on{color:#B98A2E}
+.drill .qi{border:1px solid var(--line);color:var(--sub)}
+/* 창(한자 메모·한 장 끝·카드·변경·いろいろ·찾기) */
+.ovb{background:var(--desk);border-radius:20px}
+.ovh{font-family:var(--f-serif);font-weight:700;font-size:20px}
+.ovb .tb{border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.ovb .go{border-radius:12px;font-family:var(--f-ui);font-weight:600}
+.done h2{font-family:var(--f-serif)}
+.dstamp{background:var(--deep)}
+.memo{background:var(--paper);border:1px solid var(--faint);border-radius:14px}
+.kbig{border-color:var(--deep);font-family:var(--f-serif);font-weight:500}
+.mw ruby{font-family:var(--f-serif);font-weight:500}
+.kinfo .hun{font-family:var(--f-ui)}
+.yr b{color:var(--deep)}
+.flc{border-color:var(--faint);border-radius:18px}
+.flf{font-family:var(--f-serif);font-weight:500}
+.pickb .modes button{border:1px solid var(--line);border-radius:12px}
+.pickb .modes button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:var(--paper)}
+.pickb .modes .ja{font-family:var(--f-serif);font-weight:700}
+.pickb .seg{border-color:var(--deep)}
+.hiro .rbtn,.ovb .rbtn{border:1px solid var(--line);background:var(--paper);border-radius:10px}
+.hiro .isec{border-top:1px solid var(--hair)}
+.cc{border-color:var(--faint)}
+.ccw{font-family:var(--f-serif);font-weight:500}
+.ccr{color:var(--red)}
+.cf[aria-pressed="true"]{background:var(--deep);border-color:var(--deep)}
 </style>
 
 <div class="wrap">
@@ -607,7 +676,7 @@ body.drilling .tabbar{display:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-03.2";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-03.3";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
