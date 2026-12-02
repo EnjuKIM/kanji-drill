@@ -594,6 +594,13 @@ body.drilling .tabbar{display:none}
 .ccw{font-family:var(--f-serif);font-weight:500}
 .ccr{color:var(--red)}
 .cf[aria-pressed="true"]{background:var(--deep);border-color:var(--deep)}
+/* 백업 */
+.bakb{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bakb .pbtn{flex:0 1 auto;min-height:50px;font-size:16px;padding:0 24px}
+.bakx summary{cursor:pointer;color:var(--sub);font-size:13.5px;padding:6px 0}
+.bakx textarea{width:100%;box-sizing:border-box;margin:6px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:12px/1.5 ui-monospace,Menlo,monospace;padding:10px;resize:vertical}
+.bakx .tb{border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);min-height:44px;padding:0 14px}
+.bakrem{color:var(--red)!important}
 </style>
 
 <div class="wrap">
@@ -673,11 +680,12 @@ body.drilling .tabbar{display:none}
   </div>
   <button class="go pgo" id="pickGo">이걸로 시작하기</button>
 </div></div>
+<input type="file" id="bakFile" accept=".json,application/json,text/plain" hidden>
 <div class="ov" id="iroOv" hidden><div class="ovb"><div class="ovh">いろいろ<button class="tb ovx" data-close="iroOv">닫기</button></div><div class="hiro" id="hiro"></div></div></div>
 
 <script>
 "use strict";
-const BUILD="2026-12-03.4";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-03.5";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -1033,8 +1041,7 @@ function iroSrc(c){const all=Object.values(IBY).filter(x=>c.startsWith("sec:")?I
 function newIroSheet(c){
   if(!KAN)return false;
   const src=iroSrc(c);if(!src.length){toast("이 묶음에 낼 문제가 없어요");return false}
-  const rank=it=>{const r=P.i[it.key];return r?1.2+r[0]-.6*r[1]+Math.random()*1.5:Math.random()};
-  const items=src.map(it=>({it,s:rank(it)})).sort((a,b)=>a.s-b.s).map(x=>x.it).slice(0,UI.n);
+  const items=shuffle(srsOrder(src,P.i,UI.n,.6).slice(0,UI.n));
   SH={id:Date.now(),lv:2,col:false,g:0,m:"i",ic:c,n:items.length,items:items.map(it=>it.id),stage:H.filter(h=>h.m==="i").length+1,t0:0,el:0,rev:false,done:false,marks:[],ink:{}};
   undoStack=[];selIdx=-1;LSset("kd_sheet",SH);render();return true;
 }
@@ -1060,14 +1067,31 @@ function rawOf(it,m){
   if(m==="s"){const n=BY[it.c].s.length;return it.c+"|"+(2+Math.floor(Math.random()*(n-1)))}
   return it.key;
 }
+/* ---------- 간격 복습: 연속으로 맞힐수록 다음에 다시 낼 때까지 간격을 늘림 ----------
+   P[m][key]=[맞힘,틀림,연속맞힘,_,마지막날]. 연속 0(★로 남김)→1일 뒤, 1→2일, 2→4일, 3→8일, 4→16일, 5 이상→30일 */
+const IV=[1,2,4,8,16,30];
+const dDiff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const dueOf=(r,t)=>r?(r[4]?dDiff(r[4],t):99)/IV[Math.min(r[2]||0,5)]:null;   // 1 이상이면 다시 볼 때
+const isDue=(r,t)=>!!r&&dueOf(r,t)>=1;
+// 문제 순서: 다시 볼 때가 된 것(틀렸던 것·오래된 것 먼저) 최대 cap 비율 → 처음 보는 것 → 남은 복습 → 아직 때가 안 된 것(때가 가까운 것 먼저)
+function srsOrder(src,Pm,n,cap){
+  const t=today(),due=[],fresh=[],later=[];
+  for(const it of src){const r=Pm[it.key];
+    if(!r)fresh.push({it,s:Math.random()});
+    else{const d=dueOf(r,t);
+      if(d>=1)due.push({it,s:Math.random()*.6-(r[2]===0&&r[1]>0?.5:0)-Math.min(d-1,3)*.15});
+      else later.push({it,s:1-d+Math.random()*.25})}}
+  const by=a=>a.sort((x,y)=>x.s-y.s).map(x=>x.it),D=by(due),k=Math.ceil(n*cap);
+  return [...D.slice(0,k),...by(fresh),...D.slice(k),...by(later)];
+}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const dueN=(m,src)=>{const t=today();let c=0;for(const it of src)if(isDue(P[m][it.key],t))c++;return c};
 function pick(g,m,n){
-  const src=srcFor(g,m);
-  const rank=it=>{const r=P[m][it.key];if(!r)return Math.random();return 1.2+r[0]-.6*r[1]+Math.random()*1.5};
-  const sorted=src.map(it=>({it,s:rank(it)})).sort((a,b)=>a.s-b.s).map(x=>x.it);
+  const sorted=srsOrder(srcFor(g,m),P[m],n,.6);
   const out=[],usedC=new Set();
   for(const it of sorted){if(out.length>=n)break;if(usedC.has(it.c))continue;usedC.add(it.c);out.push(it)}
   for(const it of sorted){if(out.length>=n)break;if(!out.includes(it))out.push(it)}
-  return out;
+  return shuffle(out);
 }
 /* ---------- 모아둔 한자(내가 ☆로 고른 문제) ---------- */
 let COL=LS("kd_col")||{};if(!isObj(COL))COL={};for(const m of MODES)if(!isObj(COL[m]))COL[m]={};   // COL[m][key]="2026-12-01"
@@ -1103,8 +1127,7 @@ function newSheet(fromCol,keys,mode){
   if(fromCol){
     const src=(keys||Object.keys(COL[M]||{})).map(k=>colItem(M,k)).filter(Boolean);
     if(!src.length){toast("이 유형에 모아둔 문제가 없어요");return false}
-    const rank=it=>{const r=P[M][it.key];return r?1+r[0]-.6*r[1]+Math.random():Math.random()};
-    items=src.map(it=>({it,s:rank(it)})).sort((a,b)=>a.s-b.s).map(x=>x.it).slice(0,UI.n);
+    items=shuffle(srsOrder(src,P[M],UI.n,1).slice(0,UI.n));   // ★ 복습: 다시 볼 때가 된 것부터
   }else items=pick(UI.g,M,UI.n);
   const stage=H.filter(h=>h.g===G&&h.m===M).length+1;
   SH={id:Date.now(),lv:2,col:!!fromCol,g:G,m:M,n:items.length,items:items.map(it=>rawOf(it,M)),stage,t0:0,el:0,rev:false,done:false,marks:[],ink:{}};
@@ -1151,11 +1174,11 @@ function renderToday(){
       <div class="tname">${esc(m==="i"?iroName(SH.ic):MNAME[m])}</div>
       <div class="tmeta">${SH.n}문제 · ${SH.rev?"답 확인 중":"쓰던 시트가 있어요"}${PG.pages>1?"":""}</div>
       <div class="tbtns"><button class="pbtn" id="goCont">이어서 풀기 <span aria-hidden="true">→</span></button><button class="lnk2" id="goStart">새 시트</button></div>`}
-  else{const m=UI.m;
+  else{const m=UI.m,dn=dueN(m,srcFor(UI.g,m));
     $("#tMain").innerHTML=`<div class="tglyph" aria-hidden="true">${TYPES[m].g}</div>
       <label class="tsel"><select class="gsel mini" aria-label="학년">${GR.map(x=>`<option value="${x.g}"${UI.g===x.g?" selected":""}>${KGN(x.g)}</option>`).join("")}</select></label>
       <div class="tname">${esc(MNAME[m])}</div>
-      <div class="tmeta">${UI.n}문제 · ${esc(TYPES[m].k)} 훈련</div>
+      <div class="tmeta">${UI.n}문제 · ${esc(TYPES[m].k)} 훈련${dn?` · 복습할 때 된 ${dn}개 포함`:""}</div>
       <div class="tbtns"><button class="pbtn" id="goStart">${todayN>=goal?"한 장 더 공부하기":"오늘 공부 시작하기"} <span aria-hidden="true">→</span></button><button class="lnk2" id="pickBtn">변경</button></div>`}
   // 복습하기
   const n=colN(),cm={};for(const m of MODES)cm[m]=Object.keys(COL[m]).length;
@@ -1167,7 +1190,9 @@ function renderToday(){
   $("#tStats").innerHTML=`<div class="sh2"><h2>나의 학습 기록</h2><button class="more" data-tab="rec">전체 보기 ›</button></div>
     <div class="prow2"><span>${esc(KGN(UI.g).replace("초등 ",""))} · ${esc(TYPES[UI.m].k)}</span><span class="nm">${L} / ${T}</span></div>
     <div class="bar2"><i style="width:${pc}%"></i></div>
-    <div class="prow2 sub"><span>연속 학습 ${st}일 · 오늘 ${todayN} / ${goal}장 <button class="lnk2 sm" id="goalBtn">목표</button></span><span>이번 주 ${wd} / 7일</span></div>`;
+    <div class="prow2 sub"><span>연속 학습 ${st}일 · 오늘 ${todayN} / ${goal}장 <button class="lnk2 sm" id="goalBtn">목표</button></span><span>이번 주 ${wd} / 7일</span></div>
+    ${(()=>{if(IN_ART||H.length<3)return "";const a=bakAgo(),since=a==null?dDiff(H[0].d,today()):a;   // 2주 넘게 백업이 없으면 살짝 알려 줌
+      return since>=14?`<div class="prow2 sub bakrem"><span>${a==null?"아직 백업한 적이 없어요":`마지막 백업 ${a}일 전`} · 기록은 이 기기에만 있어요</span><button class="lnk2 sm" id="bakNow">지금 백업</button></div>`:""})()}`;
 }
 // 학습: 학년 드롭다운 · 핵심 두 가지(읽기·쓰기) 크게 · 나머지는 목록
 function renderLearn(){
@@ -1192,7 +1217,7 @@ function renderReviewTab(){
   const weak=[];for(const m of MODES)for(const k in P[m]){const r=P[m][k];if(r&&r[1]>0&&colItem(m,k))weak.push({m,k,ng:r[1],ok:r[0]})}
   weak.sort((a,b)=>b.ng-a.ng||a.ok-b.ok);
   $("#rTop").innerHTML=`<div class="rbig"><span class="bignum">${n}</span><span>다시 볼 문제<br><small>복습 시트에서 맞힌 건 ★를 끄면 졸업해요</small></span></div>
-    ${n?`<div class="sh2"><h2>복습 시트</h2></div><div class="llist">${MODES.filter(m=>cm[m]).map(m=>`<button class="lrow2" data-colsheet="${m}"><span class="kg">${(TYPES[m]||TYPES.y).g}</span><span class="tx"><span class="kn">${MNAME[m]}</span><span class="kd">모아둔 문제로 한 장</span></span><span class="nm">${cm[m]}問</span><span class="chv">›</span></button>`).join("")}
+    ${n?`<div class="sh2"><h2>복습 시트</h2></div><div class="llist">${MODES.filter(m=>cm[m]).map(m=>`<button class="lrow2" data-colsheet="${m}"><span class="kg">${(TYPES[m]||TYPES.y).g}</span><span class="tx"><span class="kn">${MNAME[m]}</span><span class="kd">모아둔 문제로 한 장${(()=>{const t=today(),d=Object.keys(COL[m]).filter(k=>{const r=P[m][k];return !r||isDue(r,t)}).length;return d?` · 오늘 볼 때 ${d}개`:" · 오늘은 쉬어도 돼요"})()}</span></span><span class="nm">${cm[m]}問</span><span class="chv">›</span></button>`).join("")}
       <button class="lrow2" data-flash="all"><span class="kg">札</span><span class="tx"><span class="kn">카드로 훑어보기</span><span class="kd">한 장씩 넘기며 읽기·뜻 확인</span></span><span class="nm">${n}장</span><span class="chv">›</span></button></div>`:""}
     ${weak.length?`<div class="sh2"><h2>자주 틀린 한자</h2><span class="ja">弱点</span></div><div class="llist">${weak.slice(0,8).map(w=>{const f=colInfo(w.m,w.k),on=!!COL[w.m][w.k];
       return `<div class="lrow2 static"><span class="kg sm">${f.plain}</span><span class="tx"><span class="kd">${MNAME[w.m]} · 다시 본 횟수 ${w.ng}번</span></span><span></span><button class="star${on?" on":""}" data-wstar="${w.m}|${esc(w.k)}" aria-pressed="${on}" aria-label="모아두기">${on?"★":"☆"}</button></div>`}).join("")}</div>`:""}
@@ -1604,6 +1629,52 @@ function renderCol(){
     ${colHide&&list.length?`<p class="note">카드를 누르면 읽기와 뜻이 보여요.</p>`:""}
     ${list.length?`<div class="clist${colHide?" colhide":""}">${list.map(colCard).join("")}</div>`:`<p class="note">아직 모아둔 한자가 없어요. 문제 줄의 ☆을 누르면 여기에 모여요.</p>`}`;
 }
+/* ---------- 백업: 기록은 이 기기에만 있으니 파일로 꺼내 두고, 필요하면 되살림 ---------- */
+const BAKKIND="kanji-note-backup",IN_ART=!!(window.claude&&window.claude.use);
+const BAKSKIP=new Set(["kd_before_restore","kd_bak"]);
+function kdKeys(){const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^kd_[a-z_]+$/.test(k)&&!BAKSKIP.has(k))a.push(k)}return a}
+function bakData(){if(SH)LSset("kd_sheet",SH);const data={};for(const k of kdKeys())data[k]=LS(k);
+  return {kind:BAKKIND,v:1,app:"KANJI NOTE",build:BUILD,at:new Date().toISOString(),data}}
+const bakName=()=>`kanji-note-backup-${today()}.json`;
+const bakAgo=()=>{const b=LS("kd_bak");return b?dDiff(b,today()):null};
+function bakDone(){LSset("kd_bak",today());if(!drillOn())renderHome();toast("백업했어요 · 「파일」 앱에 잘 넣어 두세요")}
+function exportBak(){
+  const txt=JSON.stringify(bakData());
+  if(IN_ART){bakText(txt);return}            // 클로드 화면에서는 파일 저장이 막혀 있음 → 글자로
+  let file=null;try{file=new File([txt],bakName(),{type:"application/json"})}catch(_){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){   // 아이패드: 공유 창 → 「파일에 저장」
+    navigator.share({files:[file],title:"KANJI NOTE 백업"}).then(bakDone).catch(e=>{if(!e||e.name!=="AbortError")bakText(txt)});return}
+  try{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"}));const a=document.createElement("a");
+    a.href=u;a.download=bakName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);bakDone()}
+  catch(_){bakText(txt)}
+}
+function bakText(txt){if(TAB!=="rec"||drillOn()){if(drillOn())showHome();setTab("rec")}
+  const d=$("#bakX"),ta=$("#bakTxt");if(!d||!ta)return;d.open=true;ta.value=txt||JSON.stringify(bakData());ta.focus();ta.select();
+  toast("아래 글자를 모두 복사해서 메모 앱 등에 붙여 두세요");d.scrollIntoView({block:"center",behavior:"smooth"});
+  try{if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(()=>{toast("백업 글자를 복사했어요 · 메모 앱 등에 붙여 두세요");LSset("kd_bak",today())},()=>{})}catch(_){}}
+function restoreBak(txt){
+  let o;try{o=JSON.parse(String(txt||"").trim())}catch(_){toast("백업 내용을 읽지 못했어요");return}
+  if(!isObj(o)||o.kind!==BAKKIND||!isObj(o.data)||!isObj(o.data.kd_prog)){toast("KANJI NOTE 백업이 아니에요");return}
+  const d=o.data,hn=Array.isArray(d.kd_hist)?d.kd_hist.length:0;
+  const cn=isObj(d.kd_col)?Object.values(d.kd_col).reduce((s,x)=>s+(isObj(x)?Object.keys(x).length:0),0):0;
+  const at=String(o.at||"").slice(0,10).replace(/-/g,".");
+  if(!confirm(`${at} 백업으로 되돌릴까요?\n\n백업 안: 지난 시트 ${hn}장 · 모아둔 ★ ${cn}개\n지금 이 기기: 지난 시트 ${H.length}장 · 모아둔 ★ ${colN()}개\n\n지금 기록은 백업 내용으로 바뀌어요.`))return;
+  try{localStorage.setItem("kd_before_restore",JSON.stringify(bakData()))}catch(_){}   // 되살리기 직전 상태도 한 번 보관
+  let ok=true;for(const k in d)if(/^kd_[a-z_]+$/.test(k)&&!BAKSKIP.has(k)&&d[k]!=null)ok=LSset(k,d[k])&&ok;   // 먼저 쓰고
+  if(!ok){toast("⚠ 되살리다 저장 공간이 모자랐어요");return}
+  for(const k of kdKeys())if(!(k in d))localStorage.removeItem(k);                                       // 백업에 없는 것만 지움
+  toast("되살렸어요 · 다시 여는 중…");setTimeout(()=>location.reload(),800);
+}
+$("#bakFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+  if(f.size>20e6){toast("백업 파일이 너무 커요");return}
+  f.text().then(restoreBak,()=>toast("파일을 읽지 못했어요"))});
+function bakPanel(){const a=bakAgo(),last=LS("kd_bak");
+  return `<div class="panel bakp"><h2>백업 <small>${last?`마지막 ${esc(last.slice(5).replace("-","/"))}${a?` · ${a}일 전`:" · 오늘"}`:"아직 안 했어요"}</small></h2>
+    <p class="note">${IN_ART?"이 화면(클로드)에서는 파일 저장이 막혀 있어요. 아래 「글자로 옮기기」를 써 주세요.":"기록은 이 아이패드에만 저장돼요. 앱을 지우거나 기기를 바꾸면 사라지니, 가끔 백업 파일을 「파일」 앱(iCloud Drive)에 저장해 두세요."}</p>
+    <div class="bakb">${IN_ART?"":`<button class="pbtn" id="bakSave">백업 파일 저장</button>`}<button class="lnk2" id="bakLoad">백업 파일에서 되살리기</button></div>
+    <details class="bakx" id="bakX"${IN_ART?" open":""}><summary>파일이 안 될 때 · 글자로 옮기기</summary>
+      <textarea id="bakTxt" rows="4" spellcheck="false" autocapitalize="off" placeholder="「백업 글자 만들기」를 누르거나, 예전에 복사해 둔 백업 글자를 여기에 붙여 넣으세요"></textarea>
+      <div class="bakb"><button class="tb" id="bakMake">백업 글자 만들기</button><button class="tb" id="bakPaste">붙여 넣은 글자로 되살리기</button></div></details></div>`}
 function renderRec(){
   const el=$("#rec");if(!KAN){el.innerHTML="";return}
   const learned=new Set();
@@ -1615,7 +1686,8 @@ function renderRec(){
   el.innerHTML=`${calHtml()}
     <div class="panel"><h2>학년별로 맞혀 본 한자 <small>어느 유형이든 ★ 없이 한 번이라도</small></h2>${rows}</div>
     <div class="panel"><h2>지난 시트 <small>${H.length}장</small></h2>${hs?`<div class="hist">${hs}</div>`:`<p class="note">아직 기록한 시트가 없어요. 「答え合わせ」 후 「기록하고 다음 시트」를 누르면 여기에 쌓여요.</p>`}
-      <p class="note">${dbState}</p><p class="note">획순 데이터: KanjiVG © Ulrich Apel (CC BY-SA 3.0) · 앱 버전 ${BUILD}</p></div>`;
+      <p class="note">${dbState}</p><p class="note">획순 데이터: KanjiVG © Ulrich Apel (CC BY-SA 3.0) · 앱 버전 ${BUILD}</p></div>
+    ${bakPanel()}`;
 }
 
 /* ---------- 손글씨 ---------- */
@@ -1771,6 +1843,10 @@ document.addEventListener("click",e=>{
   if(t.dataset.iro){if(!okReplace())return;$("#iroOv").hidden=true;if(newIroSheet(t.dataset.iro))showDrill();return}
   if(t.id==="iroBtn"){renderIro();$("#iroOv").hidden=false;return}
   if(t.dataset.hg){UI.g=+t.dataset.hg;saveUI();renderTabs();renderHome();return}
+  if(t.id==="bakSave"||t.id==="bakNow"){exportBak();return}
+  if(t.id==="bakLoad"){const f=$("#bakFile");f.value="";f.click();return}
+  if(t.id==="bakMake"){bakText();return}
+  if(t.id==="bakPaste"){restoreBak($("#bakTxt").value);return}
   if(t.id==="goalBtn"){UI.goal=((UI.goal||2)%5)+1;saveUI();renderHome();toast(`오늘 목표: 하루 ${UI.goal}장`);return}
   if(t.dataset.ht){if(!okReplace())return;UI.m=t.dataset.ht;saveUI();newSheet();showDrill();return}
   if(t.id==="pickBtn"){renderTabs();$("#pickOv").hidden=false;return}
