@@ -595,6 +595,7 @@ body.drilling .tabbar{display:none}
 .ccr{color:var(--red)}
 .cf[aria-pressed="true"]{background:var(--deep);border-color:var(--deep)}
 /* 복습 탭 접기 */
+.colv[hidden]{display:none}
 .sh2.fold{width:100%;border:0;background:none;padding:8px 0;color:var(--ink);text-align:left;min-height:48px;align-items:center}
 .sh2.fold .fn{font-family:var(--f-ui);font-weight:600;font-size:14px;color:var(--sub)}
 .sh2.fold .fchv{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--sub)}
@@ -691,7 +692,7 @@ body.drilling .tabbar{display:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-03.6";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-03.7";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
