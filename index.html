@@ -594,6 +594,12 @@ body.drilling .tabbar{display:none}
 .ccw{font-family:var(--f-serif);font-weight:500}
 .ccr{color:var(--red)}
 .cf[aria-pressed="true"]{background:var(--deep);border-color:var(--deep)}
+/* 복습 탭 접기 */
+.sh2.fold{width:100%;border:0;background:none;padding:8px 0;color:var(--ink);text-align:left;min-height:48px;align-items:center}
+.sh2.fold .fn{font-family:var(--f-ui);font-weight:600;font-size:14px;color:var(--sub)}
+.sh2.fold .fchv{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--sub)}
+.sh2.fold .fchv i{width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.sh2.fold[aria-expanded="true"] .fchv i{transform:translateY(2px) rotate(-135deg)}
 /* 백업 */
 .bakb{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .bakb .pbtn{flex:0 1 auto;min-height:50px;font-size:16px;padding:0 24px}
@@ -685,7 +691,7 @@ body.drilling .tabbar{display:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-03.5";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-03.6";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -1212,6 +1218,9 @@ function renderLearn(){
     <p class="hint2">누르면 바로 시트가 시작돼요.</p>`;
 }
 // 복습: 오답 노트 · 유형별 복습 시트 · 자주 틀린 한자 · 모아둔 카드
+// 복습 탭 구역 접기 (접은 상태는 기억함)
+const FOLD=isObj(UI.fold)?UI.fold:(UI.fold={});
+const foldH=(k,t,ja,n)=>`<button class="sh2 fold" data-fold="${k}" aria-expanded="${!FOLD[k]}"><h2>${t}</h2><span class="ja">${ja}</span><span class="fn">${n}</span><span class="fchv" aria-hidden="true">${FOLD[k]?"펼치기":"접기"}<i></i></span></button>`;
 function renderReviewTab(){
   const n=colN(),cm={};for(const m of MODES)cm[m]=Object.keys(COL[m]).length;
   const weak=[];for(const m of MODES)for(const k in P[m]){const r=P[m][k];if(r&&r[1]>0&&colItem(m,k))weak.push({m,k,ng:r[1],ok:r[0]})}
@@ -1219,10 +1228,11 @@ function renderReviewTab(){
   $("#rTop").innerHTML=`<div class="rbig"><span class="bignum">${n}</span><span>다시 볼 문제<br><small>복습 시트에서 맞힌 건 ★를 끄면 졸업해요</small></span></div>
     ${n?`<div class="sh2"><h2>복습 시트</h2></div><div class="llist">${MODES.filter(m=>cm[m]).map(m=>`<button class="lrow2" data-colsheet="${m}"><span class="kg">${(TYPES[m]||TYPES.y).g}</span><span class="tx"><span class="kn">${MNAME[m]}</span><span class="kd">모아둔 문제로 한 장${(()=>{const t=today(),d=Object.keys(COL[m]).filter(k=>{const r=P[m][k];return !r||isDue(r,t)}).length;return d?` · 오늘 볼 때 ${d}개`:" · 오늘은 쉬어도 돼요"})()}</span></span><span class="nm">${cm[m]}問</span><span class="chv">›</span></button>`).join("")}
       <button class="lrow2" data-flash="all"><span class="kg">札</span><span class="tx"><span class="kn">카드로 훑어보기</span><span class="kd">한 장씩 넘기며 읽기·뜻 확인</span></span><span class="nm">${n}장</span><span class="chv">›</span></button></div>`:""}
-    ${weak.length?`<div class="sh2"><h2>자주 틀린 한자</h2><span class="ja">弱点</span></div><div class="llist">${weak.slice(0,8).map(w=>{const f=colInfo(w.m,w.k),on=!!COL[w.m][w.k];
-      return `<div class="lrow2 static"><span class="kg sm">${f.plain}</span><span class="tx"><span class="kd">${MNAME[w.m]} · 다시 본 횟수 ${w.ng}번</span></span><span></span><button class="star${on?" on":""}" data-wstar="${w.m}|${esc(w.k)}" aria-pressed="${on}" aria-label="모아두기">${on?"★":"☆"}</button></div>`}).join("")}</div>`:""}
-    <div class="sh2"><h2>모아둔 한자</h2><span class="ja">ノート</span></div>`;
-  renderCol();
+    ${weak.length?`${foldH("weak","자주 틀린 한자","弱点",Math.min(8,weak.length))}${FOLD.weak?"":`<div class="llist">${weak.slice(0,8).map(w=>{const f=colInfo(w.m,w.k),on=!!COL[w.m][w.k];
+      return `<div class="lrow2 static"><span class="kg sm">${f.plain}</span><span class="tx"><span class="kd">${MNAME[w.m]} · 다시 본 횟수 ${w.ng}번</span></span><span></span><button class="star${on?" on":""}" data-wstar="${w.m}|${esc(w.k)}" aria-pressed="${on}" aria-label="모아두기">${on?"★":"☆"}</button></div>`}).join("")}</div>`}`:""}
+    ${foldH("col","모아둔 한자","ノート",n)}`;
+  $("#colView").hidden=!!FOLD.col;
+  if(!FOLD.col)renderCol();
 }
 // 한자 찾기: 한자 · 읽기(ひらがな·カタカナ) · 한국어 뜻
 function runSearch(){
@@ -1609,7 +1619,7 @@ function colInfo(m,k){
   if(WMODES.includes(m)){const w=WORD[k];if(w){ruby=rubyW(w);mean=w.ko;g=w.g}}
   else if(m==="d"||m==="s"){const c=BY[k];if(c){read=[...c.on,...c.kun.map(y=>y.replace(".",""))].slice(0,5).join("・")+(m==="s"?` · ${c.n}画`:"");mean=c.hun;g=c.g}}
   else if(m==="a"){const a=AMAP[k];if(a){plain=`${esc(a.a.w)}<span class="vs">⇔</span>${esc(a.b.w)}`;ruby=`${rubyW(a.a)}<span class="vs">⇔</span>${rubyW(a.b)}`;mean=`${a.a.ko} ↔ ${a.b.ko}`;g=a.g}}
-  else if(m==="i"){const x=IBY[k];if(x){ruby=`<ruby>${esc(x.w)}<rt>${esc(x.r)}</rt></ruby>`;read=x.r;mean=x.ko+" · "+(IGRP[x.grp]||{}).t}}
+  else if(m==="i"){const x=IBY[k];if(x){plain=esc(x.w);ruby=`<ruby>${esc(x.w)}<rt>${esc(x.r)}</rt></ruby>`;read=x.r;mean=x.ko+" · "+(IGRP[x.grp]||{}).t}}
   else{const j=JMAP[k];if(j){ruby=[...j.w].map((ch,i)=>`<ruby>${esc(ch)}<rt>${esc(j.rs[i])}</rt></ruby>`).join("");mean=j.ko;g=j.g}}
   return{plain,ruby,read,mean,g};
 }
@@ -1843,6 +1853,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.iro){if(!okReplace())return;$("#iroOv").hidden=true;if(newIroSheet(t.dataset.iro))showDrill();return}
   if(t.id==="iroBtn"){renderIro();$("#iroOv").hidden=false;return}
   if(t.dataset.hg){UI.g=+t.dataset.hg;saveUI();renderTabs();renderHome();return}
+  if(t.dataset.fold){const k=t.dataset.fold;FOLD[k]=!FOLD[k];saveUI();renderReviewTab();return}
   if(t.id==="bakSave"||t.id==="bakNow"){exportBak();return}
   if(t.id==="bakLoad"){const f=$("#bakFile");f.value="";f.click();return}
   if(t.id==="bakMake"){bakText();return}
