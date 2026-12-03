@@ -242,7 +242,12 @@ h1{margin:0;font-family:var(--f-head);font-weight:700;font-size:22px;line-height
 .lb2{font-family:var(--f-ja);font-weight:600;font-size:min(var(--qf,20px),calc(var(--bx) * .55));line-height:1.2;white-space:nowrap}
 .ga{visibility:hidden}
 .rev .ga{visibility:visible}
-.ink{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.ink,.hlc{position:absolute;left:0;right:0;top:-24px;width:100%;height:calc(100% + 48px);pointer-events:none}   /* 위아래 24px = IPAD: 칸을 살짝 넘는 획도 보이게 */
+.ink{z-index:3}
+.hlc{z-index:2;opacity:.45;mix-blend-mode:multiply}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hlc{mix-blend-mode:normal;opacity:.3}}
+.drill .page{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hdot{width:15px;height:10px;border-radius:2px;background:#FFD84A;display:inline-block;transform:skewX(-14deg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 body.finger .q :is(.bx,.az,.run){touch-action:none}
 .mk{position:absolute;left:calc(var(--cue,36%) + 8px);top:50%;width:calc(var(--rh) - 14px);height:calc(var(--rh) - 14px);transform:translateY(-50%);pointer-events:none;z-index:4;display:none}
 .rev .mk{display:block}
@@ -693,7 +698,7 @@ body.drilling .tabbar{display:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-03.8";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-03.9";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -1050,7 +1055,7 @@ function newIroSheet(c){
   if(!KAN)return false;
   const src=iroSrc(c);if(!src.length){toast("이 묶음에 낼 문제가 없어요");return false}
   const items=shuffle(srsOrder(src,P.i,UI.n,.6).slice(0,UI.n));
-  SH={id:Date.now(),lv:2,col:false,g:0,m:"i",ic:c,n:items.length,items:items.map(it=>it.id),stage:H.filter(h=>h.m==="i").length+1,t0:0,el:0,rev:false,done:false,marks:[],ink:{}};
+  SH={id:Date.now(),lv:3,col:false,g:0,m:"i",ic:c,n:items.length,items:items.map(it=>it.id),stage:H.filter(h=>h.m==="i").length+1,t0:0,el:0,rev:false,done:false,marks:[],ink:{}};
   undoStack=[];selIdx=-1;LSset("kd_sheet",SH);render();return true;
 }
 // 한 장 끝난 뒤 「다음 시트」: 같은 종류로 한 장 더
@@ -1138,7 +1143,7 @@ function newSheet(fromCol,keys,mode){
     items=shuffle(srsOrder(src,P[M],UI.n,1).slice(0,UI.n));   // ★ 복습: 다시 볼 때가 된 것부터
   }else items=pick(UI.g,M,UI.n);
   const stage=H.filter(h=>h.g===G&&h.m===M).length+1;
-  SH={id:Date.now(),lv:2,col:!!fromCol,g:G,m:M,n:items.length,items:items.map(it=>rawOf(it,M)),stage,t0:0,el:0,rev:false,done:false,marks:[],ink:{}};
+  SH={id:Date.now(),lv:3,col:!!fromCol,g:G,m:M,n:items.length,items:items.map(it=>rawOf(it,M)),stage,t0:0,el:0,rev:false,done:false,marks:[],ink:{}};
   undoStack=[];selIdx=-1;LSset("kd_sheet",SH);render();fillSent();
   return true;
 }
@@ -1491,7 +1496,7 @@ function buildPage(sh,C,trial){
     return `<div class="q${selIdx===i?" sel":""}" data-i="${i}">
       <div class="cue"><span class="num">${i+1}</span><span class="ct">${r.cue}${r.gl?`<span class="gl">${esc(r.gl)}</span>`:""}</span><span class="qact"><button class="star${on?" on":""}" data-star="${i}" aria-pressed="${on}" aria-label="${i+1}번 모아두기">${on?"★":"☆"}</button><button class="qi" data-memo="${i}">메모</button></span></div>
       <div class="notes">${r.notes}</div>
-      <canvas class="ink" data-i="${i}"></canvas></div>`};
+      <canvas class="hlc" aria-hidden="true"></canvas><canvas class="ink" data-i="${i}"></canvas></div>`};
   const colsHtml=[];for(let c=0;c<C;c++){const part=idx.slice(c*rpc,(c+1)*rpc);
     let h=part.map(row).join("");for(let k=part.length;k<rpc;k++)h+=`<div class="q blank"></div>`;colsHtml.push(`<div class="colp">${h}</div>`)}
   const d=new Date(SH.id),ok=okCount();
@@ -1538,10 +1543,13 @@ function renderTools(){
   const pager=PG.pages>1?`<span class="pager"><button class="tb" id="pgPrev" aria-label="앞 쪽"${PG.cur<=0?" disabled":""}>‹</button>${PG.cur+1} / ${PG.pages}쪽<button class="tb" id="pgNext" aria-label="다음 쪽"${PG.cur>=PG.pages-1?" disabled":""}>›</button></span>`:"";
   const home=HOMEB;
   if(SH.done){t.innerHTML=`${home}${pager}<button class="go" id="nextBtn">다음 시트</button>`;return}
-  if(SH.rev){t.innerHTML=`${home}${pager}<span class="note">${SH.col?"맞힌 건 ★를 눌러 끄면 졸업":"다시 볼 것은 ☆ → ★"}</span><button class="go" id="finBtn">기록하기</button>`;return}
+  const pens=`<button class="tb" data-t="pen" aria-pressed="${tool==="pen"}" aria-label="펜"><span class="dot"></span><span class="lb">펜</span></button>
+    <button class="tb" data-t="hl" aria-pressed="${tool==="hl"}" aria-label="형광펜"><span class="hdot"></span><span class="lb">형광펜</span></button>
+    <button class="tb" data-t="er" aria-pressed="${tool==="er"}" aria-label="지우개">◻<span class="lb">지우개</span></button>`;
+  // 답을 본 뒤에도 펜·형광펜으로 표시할 수 있음
+  if(SH.rev){t.innerHTML=`${home}${pager}${pens}<button class="tb" id="undoBtn" aria-label="되돌리기">↶</button><span class="note">${SH.col?"맞힌 건 ★ 끄면 졸업":"다시 볼 것은 ☆ → ★"}</span><button class="go" id="finBtn">기록하기</button>`;return}
   t.innerHTML=`${home}${pager}
-    <button class="tb" data-t="pen" aria-pressed="${tool==="pen"}" aria-label="펜"><span class="dot"></span><span class="lb">펜</span></button>
-    <button class="tb" data-t="er" aria-pressed="${tool==="er"}" aria-label="지우개">◻<span class="lb">지우개</span></button>
+    ${pens}
     <button class="tb" id="undoBtn" aria-label="되돌리기">↶<span class="lb">되돌리기</span></button>
     <button class="tb${clearArm?" warn":""}" id="clrBtn">${clearArm?"한 번 더 누르면 지워요":"모두 지우기"}</button>
     <button class="tb" id="fgBtn" aria-pressed="${finger}">손가락 ${finger?"켬":"끔"}</button>
@@ -1702,14 +1710,27 @@ function renderRec(){
 
 /* ---------- 손글씨 ---------- */
 function inkColor(){return getComputedStyle(document.documentElement).getPropertyValue("--ink").trim()||"#222"}
-function drawStroke(ctx,s,col){
-  const er=s[0]===1;ctx.save();ctx.globalCompositeOperation=er?"destination-out":"source-over";
-  ctx.strokeStyle=col;ctx.lineWidth=er?16:2.8;ctx.lineCap="round";ctx.lineJoin="round";
+// 획 = [종류, x*2, y*2, …]  종류: 0 펜 · 1 지우개 · 2 형광펜
+// 캔버스는 줄 위아래로 IPAD만큼 넓음 → 칸을 살짝 넘어가는 획도 잘리지 않음
+const IPAD=24,HLCOL="#FFD84A";
+const onLayer=(k,hl)=>k===1||(hl?k===2:k!==2);   // 형광펜은 아래층, 펜은 위층, 지우개는 둘 다
+const hlW=()=>Math.max(12,Math.min(26,Math.round((parseFloat($("#sheet").style.getPropertyValue("--bx"))||40)*.4)));
+function penStyle(ctx,k,col,hw){ctx.globalCompositeOperation=k===1?"destination-out":"source-over";
+  ctx.strokeStyle=k===2?HLCOL:col;ctx.lineWidth=k===1?(hw>16?hw+4:16):k===2?hw:2.8;ctx.lineCap="round";ctx.lineJoin="round"}
+function drawStroke(ctx,s,col,hw){
+  ctx.save();penStyle(ctx,s[0],col,hw);
   ctx.beginPath();ctx.moveTo(s[1]/2,s[2]/2);
   if(s.length<=3)ctx.lineTo(s[1]/2+.1,s[2]/2+.1);
   for(let j=3;j<s.length;j+=2)ctx.lineTo(s[j]/2,s[j+1]/2);
   ctx.stroke();ctx.restore();
 }
+function paintRow(i){const q=document.querySelector(`.q[data-i="${i}"]`);if(!q)return;const col=inkColor(),hw=hlW();
+  for(const cv of q.querySelectorAll("canvas")){const hl=cv.classList.contains("hlc"),ctx=cv.getContext("2d");
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();
+    for(const s of (SH.ink[i]||[]))if(onLayer(s[0],hl))drawStroke(ctx,s,col,hw)}}
+// 지금 쓰는 획 하나(줄과 상관없이). 펜을 줄 밖에서 떼도 끝을 놓치지 않게 문서 전체에서 받음
+let liveStroke=null;
+for(const ev of ["pointerup","pointercancel"])document.addEventListener(ev,e=>{if(liveStroke&&liveStroke.id===e.pointerId)liveStroke.end()},true);
 // 이 줄의 답 칸 기준(답 칸 시작 x · 칸 크기 · 줄 높이). 화면을 돌려 배치가 바뀌면 획을 새 기준으로 옮김 (B02)
 function inkFrame(row){const nt=row.querySelector(".notes");
   return{nl:nt?Math.round(nt.offsetLeft):0,bx:parseFloat($("#sheet").style.getPropertyValue("--bx"))||40,rh:row.offsetHeight}}
@@ -1717,46 +1738,53 @@ function moveInk(strokes,a,b){
   const s=b.bx/a.bx,cs=a.nl?b.nl/a.nl:1;
   for(const st of strokes)for(let j=1;j+1<st.length;j+=2){let X=st[j]/2,Y=st[j+1]/2;
     X=X>=a.nl?b.nl+(X-a.nl)*s:X*cs;          // 답 칸 쪽은 칸 시작점 기준으로, 문제 칸 쪽은 비율로
-    Y=b.rh/2+(Y-a.rh/2)*s;                    // 칸은 줄 가운데에 있으니 가운데 기준으로
+    Y=IPAD+b.rh/2+(Y-IPAD-a.rh/2)*s;          // 칸은 줄 가운데에 있으니 가운데 기준으로 (캔버스 위 여백 IPAD)
     st[j]=Math.round(X*2);st[j+1]=Math.round(Y*2)}
 }
 function setupCanvas(cv,i){
+  const host=cv.parentElement,hcv=host.querySelector("canvas.hlc");
   const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.offsetWidth,Hh=cv.offsetHeight;
-  cv.width=Math.round(W*dpr);cv.height=Math.round(Hh*dpr);
-  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
-  const F=inkFrame(cv.parentElement);SH.fr=isObj(SH.fr)?SH.fr:{};
+  const layers=[{cv,hl:false},...(hcv?[{cv:hcv,hl:true}]:[])];
+  for(const L of layers){L.cv.width=Math.round(W*dpr);L.cv.height=Math.round(Hh*dpr);L.ctx=L.cv.getContext("2d");L.ctx.setTransform(dpr,0,0,dpr,0,0)}
+  const F=inkFrame(host);SH.fr=isObj(SH.fr)?SH.fr:{};
   const f0=SH.fr[i];
   if(f0&&SH.ink[i]&&SH.ink[i].length&&(f0.nl!==F.nl||f0.bx!==F.bx||f0.rh!==F.rh)){moveInk(SH.ink[i],f0,F);saveSheetSoon()}
   SH.fr[i]=F;
-  const col=inkColor();for(const s of (SH.ink[i]||[]))drawStroke(ctx,s,col);
-  let cur=null,curId=null;   // 지금 쓰는 획의 포인터만 받음(손바닥·다른 손가락이 끼어들지 않게)
+  paintRow(i);
+  let cur=null,curId=null,hw=hlW();   // 지금 쓰는 획의 포인터만 받음(손바닥·다른 손가락이 끼어들지 않게)
   // 캔버스는 그림만 그리고, 입력은 줄(.q)에서 받음. 펜슬은 줄 어디서나, 손가락은 네모·괄호 안에서만 써짐 → 빈 곳을 밀면 스크롤
-  const host=cv.parentElement,ZONE=".bx,.az,.run";
+  const ZONE=".bx,.az,.run";
   const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*2),Math.round((e.clientY-r.top)*2)]};
-  host.addEventListener("touchstart",e=>{const t=e.touches[0];if(t&&t.touchType==="stylus"&&!SH.rev)e.preventDefault()},{passive:false});
+  const end=e=>{if(cur&&(!e||e.pointerId===curId)){cur=null;curId=null;liveStroke=null;saveSheetSoon()}};
+  host.addEventListener("touchstart",e=>{const t=e.touches[0];if(t&&t.touchType==="stylus"&&!SH.done)e.preventDefault()},{passive:false});
   host.addEventListener("pointerdown",e=>{
-    if(SH.rev)return;
+    if(SH.done)return;                       // 답을 본 뒤에도 쓰고 칠할 수 있음 (기록한 뒤에만 막음)
     if(e.target.closest("button"))return;   // ☆·메모 버튼은 글씨로 치지 않음
     if(e.pointerType==="pen"&&!penSeen){penSeen=true;finger=false;LSset("kd_pen",true);document.body.classList.toggle("finger",finger);renderTools();toast("펜슬을 찾았어요 · 이제 손가락은 스크롤만 해요")}
     if(e.pointerType==="touch"&&(!finger||!e.target.closest(ZONE)))return;
-    if(cur)return;                           // 이미 다른 포인터로 쓰는 중
+    if(liveStroke){                          // 앞 획의 끝 신호를 놓쳤으면 정리하고 새로 시작 (손바닥은 무시)
+      if(e.pointerType==="touch"&&liveStroke.type==="pen")return;
+      liveStroke.end();
+    }
     e.preventDefault();try{host.setPointerCapture(e.pointerId)}catch(_){}
-    curId=e.pointerId;
-    if(!SH.t0){SH.t0=Date.now()}
-    const [x,y]=pt(e);cur=[tool==="er"?1:0,x,y];(SH.ink[i]=SH.ink[i]||[]).push(cur);undoStack.push(i);
-    drawStroke(ctx,cur,col);clearArm=false;
+    curId=e.pointerId;hw=hlW();
+    if(!SH.t0&&!SH.rev){SH.t0=Date.now()}
+    const [x,y]=pt(e);cur=[tool==="er"?1:tool==="hl"?2:0,x,y];(SH.ink[i]=SH.ink[i]||[]).push(cur);undoStack.push(i);
+    liveStroke={id:e.pointerId,type:e.pointerType,end:()=>end()};
+    const col=inkColor();for(const L of layers)if(onLayer(cur[0],L.hl))drawStroke(L.ctx,cur,col,hw);
+    if(clearArm){clearArm=false;renderTools()}
   });
   host.addEventListener("pointermove",e=>{
     if(!cur||e.pointerId!==curId)return;e.preventDefault();
-    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-    const c=inkColor();
+    let evs=e.getCoalescedEvents?e.getCoalescedEvents():null;if(!evs||!evs.length)evs=[e];   // 빈 목록이 오면 이 이벤트 자체로
+    const c=inkColor(),k=cur[0];
     for(const ev of evs){const [x,y]=pt(ev);const lx=cur[cur.length-2],ly=cur[cur.length-1];if(Math.abs(x-lx)+Math.abs(y-ly)<2)continue;
-      cur.push(x,y);const er=cur[0]===1;ctx.save();ctx.globalCompositeOperation=er?"destination-out":"source-over";ctx.strokeStyle=c;ctx.lineWidth=er?16:2.8;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(lx/2,ly/2);ctx.lineTo(x/2,y/2);ctx.stroke();ctx.restore()}
+      cur.push(x,y);
+      for(const L of layers)if(onLayer(k,L.hl)){const ctx=L.ctx;ctx.save();penStyle(ctx,k,c,hw);ctx.beginPath();ctx.moveTo(lx/2,ly/2);ctx.lineTo(x/2,y/2);ctx.stroke();ctx.restore()}}
   });
-  const end=e=>{if(cur&&(!e||e.pointerId===curId)){cur=null;curId=null;saveSheetSoon()}};
   host.addEventListener("pointerup",end);host.addEventListener("pointercancel",end);host.addEventListener("lostpointercapture",end);
 }
-function redrawCol(i){const cv=document.querySelector(`canvas.ink[data-i="${i}"]`);if(!cv)return;const ctx=cv.getContext("2d");ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore();const c=inkColor();for(const s of (SH.ink[i]||[]))drawStroke(ctx,s,c)}
+const redrawCol=i=>paintRow(i);
 
 /* ---------- 채점·기록 ---------- */
 function reveal(){SH.el=elapsed();SH.rev=true;selIdx=-1;LSset("kd_sheet",SH);render();prefetchSent()}
@@ -1918,7 +1946,8 @@ fetch("kanji.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}
   if(!Array.isArray(a)||a.length<100||!a.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&typeof x[1]==="number"))throw new Error("format");
   KAN=a.map(x=>({c:x[0],g:x[1],n:x[3],on:x[4]||[],kun:x[5]||[],hun:x[7]||"",eo:x[8]||[],ek:x[9]||[],s:x[10]||[]}));
   KAN.forEach(k=>{BY[k.c]=k});buildPools();
-  if(SH&&SH.lv!==2){SH.ink={};SH.lv=2;SH.pg=0}   // 세로쓰기 때 쓴 글씨는 자리가 안 맞아 지움
+  if(SH&&SH.lv===2&&isObj(SH.ink)){for(const k in SH.ink)for(const st of (SH.ink[k]||[]))for(let j=2;j<st.length;j+=2)st[j]+=IPAD*2;SH.lv=3}   // 캔버스 위 여백(IPAD)만큼 예전 글씨를 내림
+  if(SH&&SH.lv!==3){SH.ink={};SH.lv=3;SH.pg=0}   // 세로쓰기 때 쓴 글씨는 자리가 안 맞아 지움
   // いろいろ·★복습 시트는 학년이 0이라 학년 검사에서 빼야 복원됨 (B01)
   const gradeOk=SH&&(SH.m==="i"||SH.g===0||GR.some(x=>x.g===SH.g));
   if(!SH||!SH.items||!MODES.includes(SH.m)||!gradeOk||SH.items.some(w=>!R(w,SH.m))){if(SH&&!SH.done)LSset("kd_sheet_broken",SH);SH=null}else SH.loading=false;
