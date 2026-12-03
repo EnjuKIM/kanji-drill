@@ -698,7 +698,7 @@ body.drilling .tabbar{display:none}
 
 <script>
 "use strict";
-const BUILD="2026-12-03.9";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
+const BUILD="2026-12-03.10";             // 올릴 때마다 바꿈 — 아이패드 앱이 새 판을 알아챔
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -1547,7 +1547,7 @@ function renderTools(){
     <button class="tb" data-t="hl" aria-pressed="${tool==="hl"}" aria-label="형광펜"><span class="hdot"></span><span class="lb">형광펜</span></button>
     <button class="tb" data-t="er" aria-pressed="${tool==="er"}" aria-label="지우개">◻<span class="lb">지우개</span></button>`;
   // 답을 본 뒤에도 펜·형광펜으로 표시할 수 있음
-  if(SH.rev){t.innerHTML=`${home}${pager}${pens}<button class="tb" id="undoBtn" aria-label="되돌리기">↶</button><span class="note">${SH.col?"맞힌 건 ★ 끄면 졸업":"다시 볼 것은 ☆ → ★"}</span><button class="go" id="finBtn">기록하기</button>`;return}
+  if(SH.rev){t.innerHTML=`${home}${pager}${pens}<button class="tb" id="undoBtn" aria-label="되돌리기">↶</button><button class="tb hideb" id="hideBtn">답 가리기</button><span class="note">${SH.col?"맞힌 건 ★ 끄면 졸업":"다시 볼 것은 ☆ → ★"}</span><button class="go" id="finBtn">기록하기</button>`;return}
   t.innerHTML=`${home}${pager}
     ${pens}
     <button class="tb" id="undoBtn" aria-label="되돌리기">↶<span class="lb">되돌리기</span></button>
@@ -1788,6 +1788,8 @@ const redrawCol=i=>paintRow(i);
 
 /* ---------- 채점·기록 ---------- */
 function reveal(){SH.el=elapsed();SH.rev=true;selIdx=-1;LSset("kd_sheet",SH);render();prefetchSent()}
+// 答え合わせ를 잘못 눌렀을 때: 답을 다시 가리고 이어서 풀기 (시간은 멈췄던 데서 이어감)
+function unreveal(){if(!SH||!SH.rev||SH.done)return;SH.rev=false;if(SH.el>0)SH.t0=Date.now()-SH.el*1000;selIdx=-1;LSset("kd_sheet",SH);render();toast("답을 가렸어요 · 이어서 풀어요")}
 // 기록하고 바로 다음 시트: ★한 문제는 다시 볼 것(틀림), 나머지는 맞힘으로 셈
 function finish(){
   if(!SH||SH.done||H.some(h=>h.id===SH.id)){if(SH)SH.done=true;return}   // 같은 시트를 두 번 기록하지 않음 (B07)
@@ -1916,6 +1918,7 @@ document.addEventListener("click",e=>{
   if(t.id==="fgBtn"){finger=!finger;document.body.classList.toggle("finger",finger);renderTools();return}
   if(t.id==="pgPrev"||t.id==="pgNext"){SH.pg=(SH.pg||0)+(t.id==="pgNext"?1:-1);selIdx=-1;saveSheetSoon();render();return}
   if(t.id==="revBtn"){reveal();return}
+  if(t.id==="hideBtn"){unreveal();return}
   if(t.id==="kRetry"){location.reload();return}
   if(t.id==="finBtn"){if(PG.pages>1&&(SH.seen||[]).length<PG.pages&&!confirm(`아직 답을 안 본 쪽이 있어요 (${(SH.seen||[]).length}/${PG.pages}쪽 확인). ★ 없는 문제는 맞힌 것으로 기록돼요. 그래도 기록할까요?`))return;finish();return}
 });
